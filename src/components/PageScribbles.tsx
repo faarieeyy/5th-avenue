@@ -373,7 +373,7 @@ export default function PageScribbles({
     <div
       ref={scribbleRef}
       aria-hidden="true"
-      className={`pointer-events-none absolute w-full h-full overflow-hidden z-[5] ${className}`}
+      className={`pointer-events-none absolute overflow-hidden z-[5] ${className}`}
     >
       {theme === "school" && <SchoolDoodles />}
       {theme === "healthcare" && <HealthcareDoodles />}

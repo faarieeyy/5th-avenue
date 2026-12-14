@@ -14,7 +14,15 @@ gsap.registerPlugin(ScrollTrigger);
 export default function WorkWear() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeGalleryTab, setActiveGalleryTab] = useState<string>("all");
-  const [selectedImageModal, setSelectedImageModal] = useState<string | null>(null);
+  const [selectedImageModal, setSelectedImageModal] = useState<{
+    id: number;
+    title: string;
+    categoryName: string;
+    role: string;
+    img: string;
+    desc: string;
+    specs: string[];
+  } | null>(null);
   const lenis = useLenis();
 
   useGSAP(() => {
@@ -534,57 +542,27 @@ export default function WorkWear() {
           </div>
         </div>
 
-        {/* 10-Item Responsive Visual Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+        {/* 10-Item Picture-Only Gallery Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-5">
           {filteredGallery.map((item) => (
-            <div
+            <button
               key={item.id}
-              onClick={() => setSelectedImageModal(item.img)}
-              className="gallery-item group relative cursor-pointer rounded-none overflow-hidden bg-white border border-slate-300 shadow-sm hover:border-orange-500 hover:shadow-2xl transition-all duration-500 flex flex-col p-3"
+              type="button"
+              onClick={() => setSelectedImageModal(item)}
+              aria-label={`View ${item.title}`}
+              className="gallery-item group relative cursor-pointer aspect-[3/4] w-full overflow-hidden bg-white shadow-sm hover:shadow-2xl transition-all duration-500 [clip-path:polygon(0_0,calc(100%-18px)_0,100%_18px,100%_100%,18px_100%,0_calc(100%-18px))]"
             >
-              {/* Photo Frame (Sharp cutter chamfered frame) */}
-              <div className="aspect-[3/4] w-full overflow-hidden relative rounded-none [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,16px_100%,0_calc(100%-16px))] bg-slate-50">
-                <img
-                  src={item.img}
-                  alt={item.title}
-                  className="w-full h-full object-cover object-top contrast-[1.04] transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-                
-                {/* Look Tag Badge */}
-                <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10px] uppercase font-mono tracking-wider font-semibold bg-slate-900/80 backdrop-blur-md text-sky-300 border border-white/20">
-                  Look #{String(item.id).padStart(2, '0')}
+              <img
+                src={item.img}
+                alt={item.title}
+                className="w-full h-full object-cover object-top contrast-[1.04] transition-transform duration-700 ease-out group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-slate-950/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
+                <span className="px-3.5 py-1.5 rounded-full bg-white text-slate-900 text-[11px] font-semibold uppercase tracking-wider shadow-lg">
+                  View Details ⤢
                 </span>
-
-                {/* Hover Quick Zoom Pill */}
-                <div className="absolute inset-0 bg-slate-950/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
-                  <span className="px-3 py-1.5 rounded-full bg-white text-slate-900 text-[11px] font-semibold uppercase tracking-wider shadow-lg">
-                    Enlarge Photo ⤢
-                  </span>
-                </div>
               </div>
-
-              {/* Card Meta Content */}
-              <div className="pt-3 pb-1 flex flex-col flex-1 justify-between">
-                <div>
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-sky-700 font-semibold block mb-1">
-                    {item.categoryName}
-                  </span>
-                  <h4 className="font-fmrg-serif text-base text-slate-900 group-hover:text-sky-700 transition-colors leading-snug line-clamp-2">
-                    {item.title}
-                  </h4>
-                  <p className="text-xs text-slate-500 mt-1 line-clamp-2">
-                    {item.desc}
-                  </p>
-                </div>
-
-                <div className="pt-3 mt-2 border-t border-slate-100 flex items-center justify-between">
-                  <span className="text-[10px] text-slate-400 font-mono">100% In-House Atelier</span>
-                  <span className="text-[11px] font-semibold text-sky-600 group-hover:translate-x-1 transition-transform">
-                    View Details →
-                  </span>
-                </div>
-              </div>
-            </div>
+            </button>
           ))}
         </div>
 
@@ -592,28 +570,70 @@ export default function WorkWear() {
 
 
       {/* ─────────────────────────────────────────────────────────────
-          5. IMAGE LIGHTBOX MODAL (When clicking any gallery card)
+          5. IMAGE DETAIL MODAL (Picture + Details on click)
       ───────────────────────────────────────────────────────────────── */}
       {selectedImageModal && (
-        <div 
+        <div
           onClick={() => setSelectedImageModal(null)}
-          className="fixed inset-0 z-[9999] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
+          className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
         >
-          <div className="relative max-w-4xl max-h-[90vh] bg-slate-950 p-2 rounded-2xl border border-slate-700 shadow-2xl flex flex-col items-center">
-            <button
-              onClick={() => setSelectedImageModal(null)}
-              className="absolute -top-12 right-0 text-white text-sm font-mono tracking-widest hover:text-sky-400 transition-colors"
-            >
-              Close [✕]
-            </button>
-            <img 
-              src={selectedImageModal} 
-              alt="Enlarged Work Wear View" 
-              className="max-h-[80vh] w-auto object-contain rounded-xl"
-            />
-            <p className="text-slate-400 text-xs mt-3 font-mono">
-              5th Avenue Corporate & Work Wear Collection • Coimbatore Atelier
-            </p>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-4xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200 grid grid-cols-1 md:grid-cols-2 cursor-default"
+          >
+            <div className="bg-slate-100 aspect-[3/4] md:aspect-auto md:max-h-[82vh] flex items-center justify-center p-4">
+              <img
+                src={selectedImageModal.img}
+                alt={selectedImageModal.title}
+                className="max-h-[75vh] w-full object-contain rounded-xl"
+              />
+            </div>
+
+            <div className="p-7 md:p-10 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between gap-4 mb-4">
+                  <span className="px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider bg-slate-900 text-sky-300">
+                    {selectedImageModal.categoryName}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedImageModal(null)}
+                    aria-label="Close modal"
+                    className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center text-sm cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <h3 className="font-fmrg-serif text-2xl md:text-3xl text-slate-900 mb-2 leading-tight">
+                  {selectedImageModal.title}
+                </h3>
+                <p className="text-xs font-mono text-slate-500 mb-5">
+                  {selectedImageModal.role}
+                </p>
+                <p className="font-fmrg-sans text-sm md:text-base text-slate-600 leading-relaxed mb-6">
+                  {selectedImageModal.desc}
+                </p>
+
+                <div className="flex flex-wrap gap-2 mb-8">
+                  {selectedImageModal.specs.map((spec, idx) => (
+                    <span
+                      key={idx}
+                      className="px-3 py-1.5 rounded-full text-xs bg-slate-100 text-slate-700 border border-slate-200"
+                    >
+                      {spec}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <Link
+                href="/contact"
+                className="w-full py-3 rounded-full bg-slate-900 hover:bg-sky-600 text-white text-center text-xs font-mono uppercase tracking-widest font-semibold transition-colors"
+              >
+                Inquire Corporate Fitting →
+              </Link>
+            </div>
           </div>
         </div>
       )}

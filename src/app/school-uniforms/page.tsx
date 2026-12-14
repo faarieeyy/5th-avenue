@@ -14,6 +14,14 @@ gsap.registerPlugin(ScrollTrigger);
 export default function SchoolUniforms() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedGalleryLook, setSelectedGalleryLook] = useState<{
+    title: string;
+    subtitle: string;
+    category: string;
+    img: string;
+    desc: string;
+    catId: string;
+  } | null>(null);
   const lenis = useLenis();
 
   // Smooth scroll handler to move page down to catalog when any category card is touched
@@ -510,7 +518,7 @@ export default function SchoolUniforms() {
     : products.filter(p => p.categoryId === selectedCategory);
 
   return (
-    <main ref={containerRef} className="bg-[#F8FAFC] text-[#0F172A] relative min-h-screen">
+    <main ref={containerRef} className="bg-gradient-to-b from-[#F3F6FC] via-[#FAF6F0] to-[#EEF4FB] text-[#0F172A] relative min-h-screen">
       <PageScribbles theme="school" className="top-[100vh] inset-x-0 bottom-0 h-auto" />
 
       {/* 1. DYNAMIC PARALLAX HERO - Transparent Editorial Mix-Blend Look */}
@@ -572,218 +580,8 @@ export default function SchoolUniforms() {
       </section>
 
 
-      {/* 2. THE SCHOOL LOOKBOOK CATEGORIES SHOWCASE */}
-      <section className="py-24 md:py-32 px-8 md:px-14 max-w-[100rem] mx-auto border-b border-slate-200">
-
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
-          <div className="max-w-3xl">
-            <div className="flex items-center gap-2.5 mb-3">
-              <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-              <span className="text-blue-700 text-xs tracking-[0.25em] font-bold uppercase font-mono">
-                Curated Range Directory
-              </span>
-            </div>
-            <h2 className="font-fmrg-serif text-3xl md:text-5xl text-slate-900 tracking-tight">
-              The School Lookbook
-            </h2>
-            <p className="font-fmrg-sans text-base md:text-lg text-slate-600 mt-4 leading-relaxed">
-              Explore our 9 specialized categories covering every stage of student life — from joyful first steps in kindergarten to proud senior house matches and restful hostel nights.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 self-start md:self-end">
-            <span className="text-xs uppercase tracking-widest text-slate-500 font-mono px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200">
-              09 Dedicated Look Book Ranges
-            </span>
-          </div>
-        </div>
-
-        {/* 9 Look Book Cards Grid */}
-        <div className="lookbook-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-          {lookBookCategories.map((cat) => {
-            const isSelected = selectedCategory === cat.id;
-            return (
-              <div
-                key={cat.id}
-                onClick={() => handleCategorySelect(cat.id)}
-                className={`lookbook-card group relative cursor-pointer overflow-hidden rounded-2xl border p-7 md:p-8 transition-all duration-500 flex flex-col justify-between ${isSelected
-                  ? "bg-[#0F172A] text-white border-[#0F172A] shadow-2xl scale-[1.02]"
-                  : "bg-white hover:bg-slate-50/80 text-slate-900 border-slate-200 hover:border-blue-400 hover:shadow-xl"
-                  }`}
-              >
-                <div>
-                  {/* Top Bar with Number & Highlight Tag */}
-                  <div className="flex items-center justify-between mb-6">
-                    <span className={`font-mono text-sm tracking-widest font-bold ${isSelected ? "text-amber-400" : "text-blue-600"}`}>
-                      {cat.number}
-                    </span>
-                    <span className={`text-[10px] tracking-widest uppercase font-semibold px-2.5 py-1 rounded-full border ${isSelected
-                      ? "bg-amber-400/20 text-amber-300 border-amber-400/40"
-                      : "bg-blue-50 text-blue-700 border-blue-200"
-                      }`}>
-                      {cat.highlight}
-                    </span>
-                  </div>
-
-                  {/* Category Visual Preview (Full-bleed card fill with object-cover) */}
-                  <div className="relative w-full aspect-[16/10] mb-5 overflow-hidden rounded-xl bg-slate-100 border border-slate-200">
-                    <img
-                      src={cat.img}
-                      alt={cat.title}
-                      className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                    />
-                  </div>
-
-                  {/* Look Book Category Title */}
-                  <h3 className={`font-fmrg-serif text-2xl md:text-3xl mb-2 transition-colors ${isSelected ? "text-white" : "group-hover:text-blue-700"
-                    }`}>
-                    {cat.title}
-                  </h3>
-
-                  {/* What it Covers */}
-                  <div className="mb-4">
-                    <span className={`inline-block text-xs uppercase tracking-wider font-semibold ${isSelected ? "text-amber-300" : "text-blue-700"
-                      }`}>
-                      ✦ {cat.covers}
-                    </span>
-                  </div>
-
-                  {/* Description */}
-                  <p className={`font-fmrg-sans text-sm leading-relaxed mb-6 ${isSelected ? "text-slate-300" : "text-slate-600"
-                    }`}>
-                    {cat.desc}
-                  </p>
-                </div>
-
-                {/* Footer Action */}
-                <div className={`pt-4 border-t flex items-center justify-between ${isSelected ? "border-slate-800" : "border-slate-100"}`}>
-                  <span className={`text-xs font-medium uppercase tracking-wider ${isSelected ? "text-amber-400 font-semibold" : "text-slate-500 group-hover:text-blue-600"
-                    }`}>
-                    {isSelected ? "Showing Range Items ✓" : "View Collection Range →"}
-                  </span>
-                  <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs transition-transform group-hover:translate-x-1 ${isSelected ? "bg-amber-400 text-slate-950 font-bold" : "bg-blue-50 text-blue-700"
-                    }`}>
-                    →
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-      </section>
-
-
-      {/* 2.5 SPECIAL ATHLETICS & SPORTS WEAR SHOWCASE */}
-      <section className="py-20 md:py-24 px-8 md:px-14 max-w-[100rem] mx-auto border-b border-slate-200 bg-gradient-to-b from-slate-50 via-blue-50/30 to-slate-50">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
-          <div>
-            <div className="flex items-center gap-2.5 mb-2">
-              <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-              <span className="text-blue-700 text-xs tracking-[0.25em] font-bold uppercase font-mono">
-                Official School Sports & House Wear
-              </span>
-            </div>
-            <h2 className="font-fmrg-serif text-3xl md:text-5xl text-slate-900 tracking-tight">
-              Play · Learn · Grow Together
-            </h2>
-            <p className="font-fmrg-sans text-base md:text-lg text-slate-600 mt-2 max-w-2xl">
-              Engineered with moisture-wicking poly-mesh fabrics, vibrant sublimated chevrons, and flexible track pants for school houses, athletics meets, and campus tournaments.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 flex-wrap">
-            <button
-              onClick={() => handleCategorySelect("sports")}
-              className="px-5 py-2.5 rounded-full text-xs uppercase tracking-wider font-semibold bg-blue-700 text-white hover:bg-blue-800 transition-all shadow-md"
-            >
-              Filter Sports Wear Range →
-            </button>
-            <button
-              onClick={() => handleCategorySelect("house")}
-              className="px-5 py-2.5 rounded-full text-xs uppercase tracking-wider font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition-all shadow-md"
-            >
-              Filter House Kits →
-            </button>
-          </div>
-        </div>
-
-        {/* 5-Card High Impact Visual Strip (Full image visible with object-contain) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
-          {[
-            {
-              title: "Quad-House Chevron Kits",
-              subtitle: "Courage · Discipline · Harmony · Excellence",
-              img: "/images/products/sports_house_quad_chevron.jpeg",
-              tag: "Inter-House",
-              catId: "house"
-            },
-            {
-              title: "Girls Field Hockey Wear",
-              subtitle: "Girls Play Stronger Series",
-              img: "/images/products/sports_hockey_chevron_girls.jpeg",
-              tag: "Field Sports",
-              catId: "sports"
-            },
-            {
-              title: "Varsity Court Polos",
-              subtitle: "Basketball & Court Agility",
-              img: "/images/products/sports_basketball_yellow_polo.jpeg",
-              tag: "Court & PE",
-              catId: "sports"
-            },
-            {
-              title: "Primary 4-House Polos",
-              subtitle: "Classic Pique House Colors",
-              img: "/images/products/sports_primary_house_quad_polos.jpeg",
-              tag: "Junior House",
-              catId: "house"
-            },
-            {
-              title: "Turf Soccer Performance",
-              subtitle: "Aerocool V-Neck & Track Pants",
-              img: "/images/products/sports_soccer_girl_performance.jpeg",
-              tag: "Soccer & Sprint",
-              catId: "sports"
-            }
-          ].map((item, idx) => (
-            <div
-              key={idx}
-              onClick={() => handleCategorySelect(item.catId)}
-              className="group cursor-pointer rounded-2xl overflow-hidden bg-white border border-slate-200 hover:border-blue-400 hover:shadow-xl transition-all duration-300 flex flex-col p-3"
-            >
-              <div className="aspect-[3/4] overflow-hidden relative rounded-xl bg-slate-50">
-                <img
-                  src={item.img}
-                  alt={item.title}
-                  className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                />
-                <span className="absolute top-2 left-2 px-2.5 py-1 rounded-full text-[10px] uppercase tracking-wider font-semibold bg-slate-900/80 backdrop-blur-md text-white border border-white/20">
-                  {item.tag}
-                </span>
-              </div>
-              <div className="pt-3 pb-1 flex flex-col flex-1 justify-between">
-                <div>
-                  <h4 className="font-fmrg-serif text-base text-slate-900 group-hover:text-blue-700 transition-colors leading-snug">
-                    {item.title}
-                  </h4>
-                  <p className="text-xs text-slate-500 mt-1 line-clamp-1">
-                    {item.subtitle}
-                  </p>
-                </div>
-                <span className="text-[11px] uppercase tracking-wider font-semibold text-blue-600 mt-3 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                  View in Catalog →
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-
-      {/* 3. INTERACTIVE CATEGORY FILTER BAR */}
-      <section id="catalog-filter" className="sticky top-20 z-30 bg-[#F8FAFC]/95 backdrop-blur-md py-4 px-8 md:px-14 border-b border-slate-200">
+      {/* 2. INTERACTIVE CATEGORY FILTER BAR */}
+      <section id="catalog-filter" className="sticky top-20 z-30 bg-[#F3F6FC]/90 backdrop-blur-md py-4 px-8 md:px-14 border-b border-slate-200/80">
         <div className="max-w-[100rem] mx-auto flex items-center justify-between gap-4 overflow-x-auto hide-scrollbar">
 
           <div className="flex items-center gap-2 shrink-0">
@@ -824,12 +622,12 @@ export default function SchoolUniforms() {
       </section>
 
 
-      {/* 4. PRODUCT LISTING WITH FULL IMAGE VIEW (object-contain, exact ratio) */}
-      <div className="max-w-[100rem] mx-auto pt-20 pb-32 px-8 md:px-14">
+      {/* 3. PRODUCT LISTING (Detailed Feature & Description Scroll Section First) */}
+      <div className="max-w-[100rem] mx-auto pt-20 pb-24 px-8 md:px-14 border-b border-slate-200/70">
 
         {/* Active Range Notice */}
         {selectedCategory !== "all" && (
-          <div className="mb-16 p-6 rounded-2xl bg-blue-50/70 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="mb-16 p-6 rounded-2xl bg-blue-50/80 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <span className="text-xs uppercase tracking-widest font-semibold text-blue-700 block mb-1">
                 Currently Viewing Range:
@@ -877,7 +675,7 @@ export default function SchoolUniforms() {
                     <SplitText text={p.title} />
                   </h2>
 
-                  <div className="product-reveal mb-5 pl-5 border-l-2 border-blue-600 bg-blue-50/60 py-2.5 pr-4 rounded-r-lg">
+                  <div className="product-reveal mb-5 pl-5 border-l-2 border-blue-600 bg-blue-50/70 py-2.5 pr-4 rounded-r-lg">
                     <p className="font-fmrg-serif text-lg md:text-2xl text-slate-800 italic leading-snug">
                       "{p.quote}"
                     </p>
@@ -888,7 +686,7 @@ export default function SchoolUniforms() {
                   </p>
 
                   {/* Craftsmanship Specs */}
-                  <div className="product-reveal pt-3 border-t border-slate-200 mb-6">
+                  <div className="product-reveal pt-3 border-t border-slate-200/80 mb-6">
                     <span className="text-xs text-slate-500 font-mono tracking-wide">{p.details}</span>
                   </div>
 
@@ -921,28 +719,273 @@ export default function SchoolUniforms() {
           })}
         </div>
 
-        {/* Footer Contact Callout (Oxford Collegiate Navy & Varsity Gold) */}
-        <div className="mt-32 p-12 md:p-16 rounded-2xl bg-[#0F172A] border border-blue-900/60 text-white flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl">
-          <div>
-            <span className="text-xs uppercase tracking-[0.2em] text-amber-400 font-semibold block mb-2 font-mono">
-              Institutional Inquiries & Samples
-            </span>
-            <h3 className="font-fmrg-serif text-3xl md:text-5xl text-white">
-              Equip Your School With 5th Avenue.
-            </h3>
-            <p className="text-slate-300 mt-2 max-w-xl text-base">
-              Custom embroidery, Pantone fabric matching, and bulk institutional sizing across all 9 Look Book categories.
+      </div>
+
+
+      {/* 4. THE SCHOOL LOOKBOOK CATEGORIES SHOWCASE (Collection Grid After Product Details) */}
+      <section className="py-24 md:py-32 px-8 md:px-14 max-w-[100rem] mx-auto border-b border-slate-200/70">
+
+        {/* Section Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+          <div className="max-w-3xl">
+            <div className="flex items-center gap-2.5 mb-3">
+              <span className="w-2 h-2 rounded-full bg-blue-600"></span>
+              <span className="text-blue-700 text-xs tracking-[0.25em] font-bold uppercase font-mono">
+                Curated Range Directory
+              </span>
+            </div>
+            <h2 className="font-fmrg-serif text-3xl md:text-5xl text-slate-900 tracking-tight">
+              The School Lookbook
+            </h2>
+            <p className="font-fmrg-sans text-base md:text-lg text-slate-600 mt-4 leading-relaxed">
+              Explore our 9 specialized categories covering every stage of student life — from joyful first steps in kindergarten to proud senior house matches and restful hostel nights.
             </p>
           </div>
-          <Link
-            href="/contact"
-            className="px-8 py-4 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-full font-fmrg-sans text-xs uppercase tracking-widest font-bold transition-all shrink-0 shadow-xl"
-          >
-            Request Institutional Catalog →
-          </Link>
+
+          <div className="flex items-center gap-2 self-start md:self-end">
+            <span className="text-xs uppercase tracking-widest text-slate-500 font-mono px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200">
+              09 Dedicated Look Book Ranges
+            </span>
+          </div>
         </div>
 
-      </div>
+        {/* 9 Look Book Picture-Only Gallery Tiles */}
+        <div className="lookbook-grid grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+          {lookBookCategories.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() =>
+                setSelectedGalleryLook({
+                  title: cat.title,
+                  subtitle: cat.covers,
+                  category: `${cat.number} · ${cat.highlight}`,
+                  img: cat.img,
+                  desc: cat.desc,
+                  catId: cat.id,
+                })
+              }
+              aria-label={`View ${cat.title}`}
+              className="lookbook-card group relative cursor-pointer overflow-hidden rounded-2xl aspect-[4/3] bg-white shadow-sm hover:shadow-2xl border border-slate-200/80 transition-all duration-500"
+            >
+              <img
+                src={cat.img}
+                alt={cat.title}
+                className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-slate-950/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
+                <span className="px-4 py-2 rounded-full bg-white text-slate-900 text-xs font-semibold uppercase tracking-wider shadow-lg">
+                  View Details ⤢
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+
+      </section>
+
+
+      {/* 5. SPECIAL ATHLETICS & SPORTS WEAR SHOWCASE */}
+      <section className="py-20 md:py-24 px-8 md:px-14 max-w-[100rem] mx-auto bg-gradient-to-b from-transparent via-blue-50/40 to-transparent">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+          <div>
+            <div className="flex items-center gap-2.5 mb-2">
+              <span className="w-2 h-2 rounded-full bg-blue-600"></span>
+              <span className="text-blue-700 text-xs tracking-[0.25em] font-bold uppercase font-mono">
+                Official School Sports & House Wear
+              </span>
+            </div>
+            <h2 className="font-fmrg-serif text-3xl md:text-5xl text-slate-900 tracking-tight">
+              Play · Learn · Grow Together
+            </h2>
+            <p className="font-fmrg-sans text-base md:text-lg text-slate-600 mt-2 max-w-2xl">
+              Engineered with moisture-wicking poly-mesh fabrics, vibrant sublimated chevrons, and flexible track pants for school houses, athletics meets, and campus tournaments.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 flex-wrap">
+            <button
+              onClick={() => handleCategorySelect("sports")}
+              className="px-5 py-2.5 rounded-full text-xs uppercase tracking-wider font-semibold bg-blue-700 text-white hover:bg-blue-800 transition-all shadow-md"
+            >
+              Filter Sports Wear Range →
+            </button>
+            <button
+              onClick={() => handleCategorySelect("house")}
+              className="px-5 py-2.5 rounded-full text-xs uppercase tracking-wider font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition-all shadow-md"
+            >
+              Filter House Kits →
+            </button>
+          </div>
+        </div>
+
+        {/* 5-Card Picture-Only Visual Strip */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-5">
+          {[
+            {
+              title: "Quad-House Chevron Kits",
+              subtitle: "Courage · Discipline · Harmony · Excellence",
+              img: "/images/products/sports_house_quad_chevron.jpeg",
+              tag: "Inter-House",
+              catId: "house",
+              desc: "Color-coded dry-fit house jerseys engineered for inter-school sports meets."
+            },
+            {
+              title: "Girls Field Hockey Wear",
+              subtitle: "Girls Play Stronger Series",
+              img: "/images/products/sports_hockey_chevron_girls.jpeg",
+              tag: "Field Sports",
+              catId: "sports",
+              desc: "Breathable field hockey jerseys and skorts designed for high agility."
+            },
+            {
+              title: "Varsity Court Polos",
+              subtitle: "Basketball & Court Agility",
+              img: "/images/products/sports_basketball_yellow_polo.jpeg",
+              tag: "Court & PE",
+              catId: "sports",
+              desc: "2-button athletic polo and running shorts built for court performance."
+            },
+            {
+              title: "Primary 4-House Polos",
+              subtitle: "Classic Pique House Colors",
+              img: "/images/products/sports_primary_house_quad_polos.jpeg",
+              tag: "Junior House",
+              catId: "house",
+              desc: "Soft combed cotton-poly pique house polos for Class 1 to 5."
+            },
+            {
+              title: "Turf Soccer Performance",
+              subtitle: "Aerocool V-Neck & Track Pants",
+              img: "/images/products/sports_soccer_girl_performance.jpeg",
+              tag: "Soccer & Sprint",
+              catId: "sports",
+              desc: "Aerocool microfiber raglan jersey paired with turf-ready track pants."
+            }
+          ].map((item, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() =>
+                setSelectedGalleryLook({
+                  title: item.title,
+                  subtitle: item.subtitle,
+                  category: item.tag,
+                  img: item.img,
+                  desc: item.desc,
+                  catId: item.catId,
+                })
+              }
+              aria-label={`View ${item.title}`}
+              className="group relative cursor-pointer rounded-2xl overflow-hidden aspect-[3/4] bg-white border border-slate-200 hover:shadow-2xl transition-all duration-500"
+            >
+              <img
+                src={item.img}
+                alt={item.title}
+                className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-slate-950/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
+                <span className="px-3.5 py-1.5 rounded-full bg-white text-slate-900 text-[11px] font-semibold uppercase tracking-wider shadow-lg">
+                  View Details ⤢
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* School Gallery Detail Modal */}
+      {selectedGalleryLook && (
+        <div
+          onClick={() => setSelectedGalleryLook(null)}
+          className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-4xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200 grid grid-cols-1 md:grid-cols-2 cursor-default"
+          >
+            <div className="bg-slate-100 aspect-[3/4] md:aspect-auto md:max-h-[82vh] flex items-center justify-center p-4">
+              <img
+                src={selectedGalleryLook.img}
+                alt={selectedGalleryLook.title}
+                className="max-h-[75vh] w-full object-contain rounded-xl"
+              />
+            </div>
+
+            <div className="p-7 md:p-10 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between gap-4 mb-4">
+                  <span className="px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
+                    {selectedGalleryLook.category}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedGalleryLook(null)}
+                    aria-label="Close modal"
+                    className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center text-sm cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <h3 className="font-fmrg-serif text-2xl md:text-3xl text-slate-900 mb-2 leading-tight">
+                  {selectedGalleryLook.title}
+                </h3>
+                <p className="text-xs font-mono text-blue-700 uppercase tracking-wider mb-5">
+                  {selectedGalleryLook.subtitle}
+                </p>
+                <p className="font-fmrg-sans text-sm md:text-base text-slate-600 leading-relaxed mb-8">
+                  {selectedGalleryLook.desc}
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const id = selectedGalleryLook.catId;
+                    setSelectedGalleryLook(null);
+                    handleCategorySelect(id);
+                  }}
+                  className="flex-1 py-3 px-5 rounded-full bg-blue-700 hover:bg-blue-600 text-white text-xs font-mono uppercase tracking-wider font-semibold transition-colors cursor-pointer"
+                >
+                  Filter in Catalog ↑
+                </button>
+                <Link
+                  href="/contact"
+                  className="flex-1 py-3 px-5 rounded-full border border-slate-300 hover:border-slate-900 text-slate-900 text-center text-xs font-mono uppercase tracking-wider font-semibold transition-colors"
+                >
+                  Request Sample →
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+        {/* Footer Contact Callout (Oxford Collegiate Navy & Varsity Gold) */}
+        <div className="max-w-[100rem] mx-auto px-8 md:px-14 pb-24">
+          <div className="mt-16 p-12 md:p-16 rounded-2xl bg-[#0F172A] border border-blue-900/60 text-white flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl">
+            <div>
+              <span className="text-xs uppercase tracking-[0.2em] text-amber-400 font-semibold block mb-2 font-mono">
+                Institutional Inquiries & Samples
+              </span>
+              <h3 className="font-fmrg-serif text-3xl md:text-5xl text-white">
+                Equip Your School With 5th Avenue.
+              </h3>
+              <p className="text-slate-300 mt-2 max-w-xl text-base">
+                Custom embroidery, Pantone fabric matching, and bulk institutional sizing across all 9 Look Book categories.
+              </p>
+            </div>
+            <Link
+              href="/contact"
+              className="px-8 py-4 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-full font-fmrg-sans text-xs uppercase tracking-widest font-bold transition-all shrink-0 shadow-xl"
+            >
+              Request Institutional Catalog →
+            </Link>
+          </div>
+        </div>
 
     </main>
   );
