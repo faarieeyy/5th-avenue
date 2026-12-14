@@ -11,8 +11,8 @@
   --color-category-healthcare: #0D9488;
   --color-category-workwear: #0B0F17;
 
-  --font-serif: 'Playfair Display', serif;
-  --font-sans: 'Inter', sans-serif;
+  --font-serif: var(--font-playfair), 'Playfair Display', Georgia, serif;
+  --font-sans: var(--font-inter), 'Inter', system-ui, sans-serif;
 }
 
 :root {

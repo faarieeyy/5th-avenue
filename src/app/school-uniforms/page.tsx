@@ -6,17 +6,41 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import SplitText from "@/components/SplitText";
 import Link from "next/link";
+import PageScribbles from "@/components/PageScribbles";
+import { useLenis } from "@studio-freight/react-lenis";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function SchoolUniforms() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const lenis = useLenis();
+
+  // Smooth scroll handler to move page down to catalog when any category card is touched
+  const handleCategorySelect = (categoryId: string) => {
+    if (categoryId === "all") {
+      setSelectedCategory("all");
+    } else {
+      setSelectedCategory(selectedCategory === categoryId ? "all" : categoryId);
+    }
+
+    setTimeout(() => {
+      const target = document.getElementById("catalog-filter");
+      if (target) {
+        if (lenis) {
+          lenis.scrollTo(target, { offset: -90, duration: 1.2 });
+        } else {
+          const top = target.getBoundingClientRect().top + window.scrollY - 90;
+          window.scrollTo({ top, behavior: "smooth" });
+        }
+      }
+    }, 50);
+  };
 
   // One-time Hero & Lookbook animations
   useGSAP(() => {
     // Hero text animation
-    gsap.fromTo(".reveal-text .split-char", 
+    gsap.fromTo(".reveal-text .split-char",
       { y: 100, opacity: 0 },
       { y: 0, opacity: 1, duration: 1.5, stagger: 0.04, ease: "power4.out", delay: 0.2 }
     );
@@ -41,13 +65,13 @@ export default function SchoolUniforms() {
     });
 
     // Animate lookbook cards
-    gsap.fromTo(".lookbook-card", 
+    gsap.fromTo(".lookbook-card",
       { y: 40, opacity: 0 },
-      { 
-        y: 0, 
-        opacity: 1, 
-        duration: 0.8, 
-        stagger: 0.08, 
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.8,
+        stagger: 0.08,
         ease: "power3.out",
         scrollTrigger: {
           trigger: ".lookbook-grid",
@@ -71,9 +95,9 @@ export default function SchoolUniforms() {
     {
       id: "kindergarten",
       number: "01",
-      title: "A Day at the Kindergarten!",
-      covers: "Pre-primary school uniforms",
-      desc: "Ultra-soft, breathable fabrics with easy-on closures and playful flexibility engineered specifically for young toddlers.",
+      title: "First Foundations",
+      covers: "Pre-primary & early learning apparel",
+      desc: "Ultra-soft, breathable fabrics with easy-on closures and gentle flexibility engineered specifically for young toddlers taking their first steps.",
       highlight: "Ages 3 – 5",
       img: "/images/products/kindergarten_activity_wear.jpeg",
       color: "#1E3A8A"
@@ -81,9 +105,9 @@ export default function SchoolUniforms() {
     {
       id: "primary",
       number: "02",
-      title: "Make way for the explorers",
+      title: "The Junior Standard",
       covers: "Primary school uniforms (1st to 5th Standard)",
-      desc: "Designed for Class 1 to 5 students. Heavy-duty reinforced stitching, stain-resistant fabrics, and smart comfort tailored for young explorers.",
+      desc: "Crisp tailored silhouettes engineered for active daily school life. Heavy-duty reinforced stitching, stain-resistant fabrics, and smart comfort tailored for young scholars.",
       highlight: "Classes 1 – 5",
       img: "/images/products/primary_girl_skirt_uniform.jpeg",
       color: "#1E40AF"
@@ -91,9 +115,9 @@ export default function SchoolUniforms() {
     {
       id: "secondary",
       number: "03",
-      title: "The Clean Slate",
+      title: "The Collegiate Code",
       covers: "Secondary school uniforms (6th to 10th Standard)",
-      desc: "A transition toward mature discipline. Crisp anti-wrinkle shirts, permanently pressed knife-pleats, and structured tartan trousers.",
+      desc: "A transition toward mature discipline and poise. Crisp anti-wrinkle shirts, permanently pressed knife-pleats, and structured tartan trousers.",
       highlight: "Classes 6 – 10",
       img: "/images/products/secondary_boys_plaid_trousers.jpeg",
       color: "#0F172A"
@@ -101,9 +125,9 @@ export default function SchoolUniforms() {
     {
       id: "senior",
       number: "04",
-      title: "Earthy Shades",
+      title: "Senior Distinction",
       covers: "Higher secondary school uniforms (11th & 12th Standard)",
-      desc: "Refined, executive cuts in rich earth-toned fabrics, custom-embroidered beige waistcoats, and knife-pleated skirts for senior scholars.",
+      desc: "Refined, executive cuts in rich earth-toned fabrics, custom-embroidered beige waistcoats, and knife-pleated skirts tailored for senior scholars and prefects.",
       highlight: "Classes 11 & 12",
       img: "/images/products/senior_earthy_waistcoat_skirt.jpeg",
       color: "#334155"
@@ -111,9 +135,9 @@ export default function SchoolUniforms() {
     {
       id: "accessories",
       number: "05",
-      title: "The Complete School Look",
-      covers: "School accessories",
-      desc: "Ergonomic spinal-support school bags, jacquard crest ties, embossed leather belts, and cotton socks completing the uniform.",
+      title: "Regalia & Essentials",
+      covers: "Institutional accessories & carryalls",
+      desc: "Ergonomic spinal-support school bags, jacquard crest ties, embossed leather belts, and cotton socks completing the formal academic look.",
       highlight: "Gear & Accessories",
       img: "/images/products/school_bag_1789884884376.webp",
       color: "#1E293B"
@@ -121,7 +145,7 @@ export default function SchoolUniforms() {
     {
       id: "merchandise",
       number: "06",
-      title: "My School My Pride",
+      title: "The Varsity Heritage",
       covers: "School merchandise & campus identity",
       desc: "Celebrate school spirit with varsity crest polos, heavyweight combed cotton apparel, custom crest caps, and alumni celebration gear.",
       highlight: "Campus Identity",
@@ -131,9 +155,9 @@ export default function SchoolUniforms() {
     {
       id: "hostel",
       number: "07",
-      title: "Good Dress Equals Good Night!",
+      title: "The Dormitory Suite",
       covers: "Hostel uniforms & residential activewear",
-      desc: "Cozy, breathable 100% natural cotton raglan sets and lounge wear ensuring restful comfort in student dormitories and study halls.",
+      desc: "Cozy, breathable 100% natural cotton raglan sets and lounge wear ensuring restful comfort in student dormitories, study halls, and evening downtime.",
       highlight: "Residential & Boarding",
       img: "/images/products/school_tshirt_1789884872133.webp",
       color: "#0284C7"
@@ -141,8 +165,8 @@ export default function SchoolUniforms() {
     {
       id: "house",
       number: "08",
-      title: "Up for a Match?",
-      covers: "School house uniforms",
+      title: "The Quad-House Shield",
+      covers: "School house uniforms & tournament wear",
       desc: "Vibrant colorfast house polo tees, matching athletic shorts, and competition kits uniting students under their house colors.",
       highlight: "Inter-House Pride",
       img: "/images/products/sports_house_quad_chevron.jpeg",
@@ -151,9 +175,9 @@ export default function SchoolUniforms() {
     {
       id: "sports",
       number: "09",
-      title: "For the Love of Sports",
-      covers: "Sports uniforms",
-      desc: "High-performance moisture-wicking jerseys and 4-way articulated knee track pants engineered for speed, agility, and sports days.",
+      title: "Field & Performance",
+      covers: "Athletic & sports day uniforms",
+      desc: "High-performance moisture-wicking jerseys and 4-way articulated knee track pants engineered for speed, agility, and competitive sports days.",
       highlight: "Athletics & PE",
       img: "/images/products/sports_hockey_chevron_girls.jpeg",
       color: "#059669"
@@ -162,200 +186,317 @@ export default function SchoolUniforms() {
 
   // Comprehensive Product Catalog mapped to Look Book Categories
   const products = [
-    { 
-      title: "Kindergarten Pleated Pinafores & Frocks", 
+    // 1. FIRST FOUNDATIONS (Kindergarten, Ages 3-5)
+    {
+      title: "Kindergarten Pleated Pinafores & Frocks",
       categoryId: "kindergarten",
-      categoryTitle: "A Day at the Kindergarten!",
+      categoryTitle: "First Foundations",
       categoryCover: "Pre-primary school uniforms",
       desc: "Elegantly tailored frocks and pinafores designed for young girls. Combining gentle, hypoallergenic combed cotton blends with Peter Pan collar shirts for effortless classroom comfort.",
       quote: "Gentle comfort for their very first school steps.",
       img: "/images/products/kindergarten_girl_pinafore.jpeg",
       details: "100% Breathable Combed Cotton · Hypoallergenic · Skin-Friendly"
     },
-    { 
-      title: "Kindergarten Playwear Activity Sets", 
+    {
+      title: "Kindergarten Playwear Activity Sets",
       categoryId: "kindergarten",
-      categoryTitle: "A Day at the Kindergarten!",
+      categoryTitle: "First Foundations",
       categoryCover: "Pre-primary school uniforms",
       desc: "Engineered for joyful discovery, sensory play, and playground energy. Breathable cotton-rich tees paired with soft pull-on skirts and play shorts.",
       quote: "Vibrant, play-ready uniform kits for energetic minds.",
       img: "/images/products/kindergarten_activity_wear.jpeg",
       details: "Reinforced Collar Ribbing · Non-Fade Reactive Dyes · 4-Way Stretch"
     },
-    { 
-      title: "Kindergarten Plaid Shorts & Shirts", 
+    {
+      title: "Kindergarten Plaid Shorts & Shirts",
       categoryId: "kindergarten",
-      categoryTitle: "A Day at the Kindergarten!",
+      categoryTitle: "First Foundations",
       categoryCover: "Pre-primary school uniforms",
       desc: "Smart, cheerful tailoring for little scholars. Crisp breathable white shirts paired with yarn-dyed tartan plaid shorts featuring an elasticated back waist for all-day ease.",
       quote: "Smart, cheerful tailoring for little scholars.",
       img: "/images/products/kindergarten_boy_shorts.jpeg",
       details: "Yarn-Dyed Plaid Weave · Gentle Elasticated Waist · Spill-Resistant Finish"
     },
-    { 
-      title: "Primary Girls Flared Pleated Skirts & Shirts", 
+    {
+      title: "Kindergarten Peter-Pan Collared School Frocks",
+      categoryId: "kindergarten",
+      categoryTitle: "First Foundations",
+      categoryCover: "Pre-primary school uniforms",
+      desc: "Delicate yet durable classroom frocks featuring soft Peter Pan collar detailing, contrast button plackets, and relaxed flared hems tailored for toddlers.",
+      quote: "Charming traditional silhouettes with gentle modern comfort.",
+      img: "/images/products/school_frock_1789884830546.webp",
+      details: "Hypoallergenic Combed Twill · Stain-Release Weave · Gentle Machine Wash"
+    },
+
+    // 2. THE JUNIOR STANDARD (Primary 1st to 5th)
+    {
+      title: "Primary Girls Flared Pleated Skirts & Shirts",
       categoryId: "primary",
-      categoryTitle: "Make way for the explorers",
+      categoryTitle: "The Junior Standard",
       categoryCover: "Primary school uniforms (1st to 5th Standard)",
       desc: "Crisp white tailored shirts paired with flared box-pleat skirts featuring a vibrant contrast accent band. Designed with anti-wrinkle blends that stay neat throughout active school days.",
       quote: "Tailored confidence for energetic young minds.",
       img: "/images/products/primary_girl_skirt_uniform.jpeg",
       details: "Wrinkle-Resistant Poly-Cotton · Contrast Hem Trim · Concealed Zipper & Comfort Waist"
     },
-    { 
-      title: "Primary Boys Tailored Plaid Shorts & Shirts", 
+    {
+      title: "Primary Boys Tailored Plaid Shorts & Shirts",
       categoryId: "primary",
-      categoryTitle: "Make way for the explorers",
+      categoryTitle: "The Junior Standard",
       categoryCover: "Primary school uniforms (1st to 5th Standard)",
       desc: "Crisp short-sleeve collared shirts paired with yarn-dyed charcoal plaid tailored shorts. Features durable belt loops, functional pockets, and reinforced seam construction for rough-and-tumble playground activities.",
       quote: "Built to endure daily classroom and playground adventures.",
       img: "/images/products/primary_boy_plaid_shorts.jpeg",
       details: "Reinforced Dual-Stitched Twill · Stain-Release Weave · Inner Adjustable Elastic Tab"
     },
-    { 
-      title: "Secondary Boys Formal Tartan Trousers & Shirts", 
+    {
+      title: "Junior Boys Classic Oxford Shirts & Navy Shorts",
+      categoryId: "primary",
+      categoryTitle: "The Junior Standard",
+      categoryCover: "Primary school uniforms (1st to 5th Standard)",
+      desc: "Structured oxford-weave collared shirts with contrast neckband piping, paired with deep navy tailored shorts designed for daily primary school rigor.",
+      quote: "Classic collegiate discipline with everyday playground freedom.",
+      img: "/images/products/boys_school_uniform_1789839759243.webp",
+      details: "High-Tensile Poly-Viscose · Permanent Press · Reinforced Bar-Tacked Pockets"
+    },
+    {
+      title: "Junior Girls Structured Box-Pleat Pinafores",
+      categoryId: "primary",
+      categoryTitle: "The Junior Standard",
+      categoryCover: "Primary school uniforms (1st to 5th Standard)",
+      desc: "Deep navy and royal blue school pinafores crafted with permanent box pleats, deep armholes for comfortable blouse layering, and concealed side zippers.",
+      quote: "Crisp, dignified tailoring that holds its press all semester.",
+      img: "/images/products/girls_school_pinafore_1789839775913.webp",
+      details: "Soil-Release Twill · Double-Stitched Armholes · Crease-Retention Fabric"
+    },
+
+    // 3. THE COLLEGIATE CODE (Secondary 6th to 10th)
+    {
+      title: "Secondary Boys Formal Tartan Trousers & Shirts",
       categoryId: "secondary",
-      categoryTitle: "The Clean Slate",
+      categoryTitle: "The Collegiate Code",
       categoryCover: "Secondary school uniforms (6th to 10th Standard)",
       desc: "Crisp breathable white shirts paired with precision-tailored yarn-dyed tartan plaid trousers. Features permanent front creases, belt loops, and expandable hidden waist adjusters for growing teenage scholars.",
       quote: "Sharp tailoring, structured discipline.",
       img: "/images/products/secondary_boys_plaid_trousers.jpeg",
       details: "Yarn-Dyed Poly-Viscose · Permanent Crease Retention · Deep Functional Pockets"
     },
-    { 
-      title: "Secondary Girls Tartan Plaid Pinafores & Shirts", 
+    {
+      title: "Secondary Girls Tartan Plaid Pinafores & Shirts",
       categoryId: "secondary",
-      categoryTitle: "The Clean Slate",
+      categoryTitle: "The Collegiate Code",
       categoryCover: "Secondary school uniforms (6th to 10th Standard)",
       desc: "Distinguished V-neck pinafores crafted from rich earthy brown and charcoal checked weaves with front button closures and sharp knife pleats over crisp collared blouses.",
       quote: "Timeless elegance with modern structure.",
       img: "/images/products/secondary_earthy_plaid_pinafore.jpeg",
       details: "Crease-Resistant Woven Plaid · Front Button Fastening · Anti-Static Finish"
     },
-    { 
-      title: "Senior Earthy Beige Waistcoats & Pleated Skirts", 
+    {
+      title: "Secondary Boys Tailored Poly-Viscose Trousers",
+      categoryId: "secondary",
+      categoryTitle: "The Collegiate Code",
+      categoryCover: "Secondary school uniforms (6th to 10th Standard)",
+      desc: "Durable slim-fit navy school trousers engineered with reinforced crotch gussets, heavy-duty YKK zippers, and permanent front crease retention.",
+      quote: "Executive elegance for secondary scholars.",
+      img: "/images/products/school_pant_1789884859416.webp",
+      details: "Heavyweight Poly-Viscose Blend · Permanent Crease · Hidden Waist Expanders"
+    },
+    {
+      title: "Secondary Girls Box-Pleated Navy Uniform Skirts",
+      categoryId: "secondary",
+      categoryTitle: "The Collegiate Code",
+      categoryCover: "Secondary school uniforms (6th to 10th Standard)",
+      desc: "Classic high-density box-pleated uniform skirts in rich collegiate navy, featuring a contoured comfort waistband and reinforced hem allowances for growth.",
+      quote: "Graceful drape with all-day classroom endurance.",
+      img: "/images/products/school_skirt_1789884846197.webp",
+      details: "Anti-Wrinkle Twill · Concealed Pockets · 100% Colorfast Dyeing"
+    },
+
+    // 4. SENIOR DISTINCTION (Higher Secondary 11th & 12th)
+    {
+      title: "Senior Earthy Beige Waistcoats & Pleated Skirts",
       categoryId: "senior",
-      categoryTitle: "Earthy Shades",
+      categoryTitle: "Senior Distinction",
       categoryCover: "Higher secondary school uniforms (11th & 12th Standard)",
       desc: "Executive tailored earthy beige waistcoats with custom 5th Avenue embroidery, paired with matching knife-pleated skirts and crisp white shirts for senior student leaders.",
       quote: "Sophisticated presence for emerging young leaders.",
       img: "/images/products/senior_earthy_waistcoat_skirt.jpeg",
       details: "Precision Embroidered Monogram · Form-Fitting Tailored Cut · Soil-Release Fabric"
     },
-    { 
-      title: "Quad-House Chevron Athletic Performance Sets", 
-      categoryId: "house",
-      categoryTitle: "Up for a Match?",
-      categoryCover: "School house uniforms (Courage · Discipline · Harmony · Excellence)",
-      desc: "Dynamic color-coded house uniforms featuring vibrant sublimated chevron patterns representing the four school pillars: Courage (Red), Discipline (Yellow), Harmony (Green), and Excellence (Blue). Crafted from breathable micro-mesh performance fabric with contrast navy sleeves, paired with tailored navy athletic track pants with contrast side piping.",
-      quote: "Play, learn, grow together — united in house spirit and athletic pride.",
-      img: "/images/products/sports_house_quad_chevron.jpeg",
-      details: "Dry-Fit Micro-Mesh Poly · Sublimated Fade-Proof Chevron · Navy Contrast Sleeves & Drawstring Pants"
+    {
+      title: "Senior Executive Winter Knit Waistcoat",
+      categoryId: "senior",
+      categoryTitle: "Senior Distinction",
+      categoryCover: "Higher secondary school uniforms (11th & 12th Standard)",
+      desc: "Premium V-neck sleeveless school waistcoat engineered with fine-gauge rib knit, contrast tipping along collar and hem, and custom institutional crest embroidery.",
+      quote: "Warmth, poise, and dignified senior identity.",
+      img: "/images/products/school_winter_waistcoat_1789840245029.webp",
+      details: "Anti-Pill Merino/Acrylic Blend · Non-Fray Armholes · Custom Crest Embroidery"
     },
-    { 
-      title: "Girls Field Sports Performance Raglan & Track Pants", 
-      categoryId: "sports",
-      categoryTitle: "For the Love of Sports",
-      categoryCover: "Sports uniforms (Girls Field Hockey & Athletics)",
-      desc: "Girls Play Stronger series. High-visibility yellow performance raglan polo t-shirt with navy contrast sleeves and sublimated dynamic chest chevrons, paired with flexible navy sports track pants engineered for freedom on the court and hockey field.",
-      quote: "Empowering young athletes to move faster, play harder, and lead.",
-      img: "/images/products/sports_hockey_chevron_girls.jpeg",
-      details: "Moisture-Wicking Micro-Pique · Ergonomic Raglan Cut · High-Stretch Athletic Track Pants"
+    {
+      title: "Senior Prefect Earthy Plaid Suiting & Blazers",
+      categoryId: "senior",
+      categoryTitle: "Senior Distinction",
+      categoryCover: "Higher secondary school uniforms (11th & 12th Standard)",
+      desc: "Distinguished tailored blazers and matching plaid trousers designed for student council presidents, house captains, and higher secondary graduation classes.",
+      quote: "The pinnacle of academic presentation and leadership.",
+      img: "/images/products/new_winter_waistcoat.webp",
+      details: "Executive Wool-Touch Poly-Viscose · Hand-Finished Lapels · Brass Crest Buttons"
     },
-    { 
-      title: "Varsity Court Athletic Polo & Track Pants", 
-      categoryId: "sports",
-      categoryTitle: "For the Love of Sports",
-      categoryCover: "Sports uniforms (Basketball & Court Agility)",
-      desc: "Vibrant yellow collared athletic polo t-shirt featuring contrast navy sleeve ribbing and side panels, matched with breathable navy track pants with double-piped white side racing stripes for physical education and basketball tournaments.",
-      quote: "Dynamic court agility with dry-fit cooling technology.",
-      img: "/images/products/sports_basketball_yellow_polo.jpeg",
-      details: "Dry-Fit Micro-Mesh Poly · Shape-Retaining Collar · Contrast Side Racing Stripes"
-    },
-    { 
-      title: "Primary Four-House Athletic Pique Polos", 
-      categoryId: "house",
-      categoryTitle: "Up for a Match?",
-      categoryCover: "School house uniforms (Junior Primary 1st to 5th)",
-      desc: "Four-color junior house pique polos in vibrant Red, Emerald Green, Royal Blue, and Golden Yellow. Features structured contrast tipping on collars and cuffs, engineered with colorfast dyes that never fade across repeated sports day wash cycles.",
-      quote: "Uniting young learners in team spirit, camaraderie, and friendly competition.",
-      img: "/images/products/sports_primary_house_quad_polos.jpeg",
-      details: "100% Colorfast Reactive Dyes · Breathable Pique Weave · Anti-Chafing Flat Seams"
-    },
-    { 
-      title: "Turf Soccer Aerocool Jersey & Performance Pants", 
-      categoryId: "sports",
-      categoryTitle: "For the Love of Sports",
-      categoryCover: "Sports uniforms (Soccer, Turf & Sprinting)",
-      desc: "Ultra-breathable athletic teamwear featuring a dynamic lime green body with contrast white raglan sleeves and ergonomic navy contour side panels. Paired with flexible navy sports track pants with white piping, engineered for maximum movement and aerodynamic speed on turf and track.",
-      quote: "Built for agility, endurance, and fearless moves on the field.",
-      img: "/images/products/sports_soccer_girl_performance.jpeg",
-      details: "Ultra-Light Aerocool Fabric · Ergonomic V-Neck Design · Quick-Drying & Wrinkle-Free"
-    },
-    { 
-      title: "Secondary Athletic Polo & Navy Track Pants", 
-      categoryId: "sports",
-      categoryTitle: "For the Love of Sports",
-      categoryCover: "Sports uniforms (6th to 12th Standard)",
-      desc: "Athletic heather grey polo t-shirts with contrast shoulder stripes and school crest, paired with navy performance track pants with white contrast piping.",
-      quote: "Athletic agility meets campus pride.",
-      img: "/images/products/secondary_athletic_polo_trackpants.jpeg",
-      details: "Dry-Fit Micro-Pique · Articulated Knee Panels · Embroidered Crest"
-    },
-    { 
-      title: "Senior Inter-House Raglan Performance Kits", 
-      categoryId: "house",
-      categoryTitle: "Up for a Match?",
-      categoryCover: "School house uniforms (6th to 12th Standard)",
-      desc: "Senior student house uniforms in color-coded raglan sleeves (Red, Sky Blue, Yellow, Green) paired with light grey tailored trousers and pleated skirts for house competitions.",
-      quote: "Dynamic house identity on sports day and beyond.",
-      img: "/images/products/senior_house_raglan_quad.jpeg",
-      details: "Colorfast Reactive Dyed Sleeves · Moisture-Wicking Body · Tailored Grey Bottoms"
-    },
-    { 
-      title: "School Bags & Carryalls", 
+
+    // 5. REGALIA & ESSENTIALS (Accessories & Gear)
+    {
+      title: "Ergonomic Spinal-Support School Bags",
       categoryId: "accessories",
-      categoryTitle: "The Complete School Look",
+      categoryTitle: "Regalia & Essentials",
       categoryCover: "School accessories",
       desc: "Ergonomically designed to distribute weight evenly, our school bags are built with ultra-durable, water-resistant materials to protect books and tech in all conditions.",
       quote: "Durable protection for everyday essentials.",
       img: "/images/products/school_bag_1789884884376.webp",
       details: "Ergonomic Spinal Support · Water-Repellent Nylon · Padded Tech Sleeve"
     },
-    { 
-      title: "Varsity Heritage Crest Polo Shirts", 
+    {
+      title: "Bespoke Jacquard Institutional Crest Ties & Belts",
+      categoryId: "accessories",
+      categoryTitle: "Regalia & Essentials",
+      categoryCover: "School accessories",
+      desc: "Custom high-density jacquard woven school neckties with woven heraldic crests, matched with genuine leather uniform belts with laser-engraved school crest buckles.",
+      quote: "The hallmark details that elevate an institution's standard.",
+      img: "/images/products/school_bag_1789884884376.webp",
+      details: "Micro-Jacquard Woven Silk/Poly · Stain-Resistant Finish · Solid Brass Buckles"
+    },
+
+    // 6. THE VARSITY HERITAGE (Merchandise & Campus Identity)
+    {
+      title: "Varsity Heritage Crest Polo Shirts",
       categoryId: "merchandise",
-      categoryTitle: "My School My Pride",
+      categoryTitle: "The Varsity Heritage",
       categoryCover: "School merchandise & campus identity",
       desc: "Celebrate institutional heritage with premium mercerized pique polo shirts. Engineered with shape-retaining non-roll collars, ribbed sleeve cuffs, and custom high-density embroidered school emblems, ideal for faculty, senior scholars, and alumni celebrations.",
       quote: "Wear your institution's heritage with refined everyday pride.",
       img: "/images/products/corporate_polo_tees_1789840388961.webp",
       details: "240 GSM Mercerized Combed Cotton · Anti-Pilling Knit · Custom Crest Embroidery"
     },
-    { 
-      title: "Residential Dormitory & Campus Athletic Crew Sets", 
+    {
+      title: "Campus Heavyweight Crest Crewneck Sweatshirts",
+      categoryId: "merchandise",
+      categoryTitle: "The Varsity Heritage",
+      categoryCover: "School merchandise & campus identity",
+      desc: "Heavyweight 320 GSM combed cotton fleece sweatshirts with ribbed varsity collars and high-density institutional crest embroidery for cool morning assemblies and campus events.",
+      quote: "Warm campus pride engineered for alumni and scholars alike.",
+      img: "/images/products/school_tshirt_1789884872133.webp",
+      details: "320 GSM Brushed Fleece · Anti-Shrink Sanforized · Double-Needle Seams"
+    },
+
+    // 7. THE DORMITORY SUITE (Hostel & Boarding)
+    {
+      title: "Residential Dormitory & Campus Athletic Crew Sets",
       categoryId: "hostel",
-      categoryTitle: "Good Dress Equals Good Night!",
+      categoryTitle: "The Dormitory Suite",
       categoryCover: "Hostel uniforms & residential activewear",
       desc: "Crafted for residential scholars and evening campus downtime. Breathable combed cotton raglan t-shirts with athletic two-tone ribbing at collar and cuffs, paired with lightweight lounge shorts for dormitories, hostel study hours, and campus leisure.",
       quote: "Home-like breathability and relaxed campus identity for boarding scholars.",
       img: "/images/products/school_tshirt_1789884872133.webp",
       details: "100% Combed Breathable Cotton · Athletic Raglan Seams · Non-Chafing Comfort"
     },
-    { 
-      title: "Four-House Inter-House Competition Polos", 
+    {
+      title: "Boarding House Drawstring Athletic Track Pants",
+      categoryId: "hostel",
+      categoryTitle: "The Dormitory Suite",
+      categoryCover: "Hostel uniforms & residential activewear",
+      desc: "Soft poly-cotton fleece track pants with an enclosed elastic drawstring waistband, deep zippered pockets, and tapered cuffs designed for residential study and sleepwear.",
+      quote: "Relaxed campus comfort from study hall to dormitory lights-out.",
+      img: "/images/products/school_sports_trackpants_1789839789307.webp",
+      details: "Breathable Fleece Knit · Anti-Shrink Preshrunk · Enclosed Drawstring"
+    },
+
+    // 8. THE QUAD-HOUSE SHIELD (House Kits)
+    {
+      title: "Quad-House Chevron Athletic Performance Sets",
       categoryId: "house",
-      categoryTitle: "Up for a Match?",
+      categoryTitle: "The Quad-House Shield",
+      categoryCover: "School house uniforms (Courage · Discipline · Harmony · Excellence)",
+      desc: "Dynamic color-coded house uniforms featuring vibrant sublimated chevron patterns representing the four school pillars: Courage (Red), Discipline (Yellow), Harmony (Green), and Excellence (Blue). Crafted from breathable micro-mesh performance fabric with contrast navy sleeves, paired with tailored navy athletic track pants with contrast side piping.",
+      quote: "Play, learn, grow together — united in house spirit and athletic pride.",
+      img: "/images/products/sports_house_quad_chevron.jpeg",
+      details: "Dry-Fit Micro-Mesh Poly · Sublimated Fade-Proof Chevron · Navy Contrast Sleeves & Drawstring Pants"
+    },
+    {
+      title: "Primary Four-House Athletic Pique Polos",
+      categoryId: "house",
+      categoryTitle: "The Quad-House Shield",
+      categoryCover: "School house uniforms (Junior Primary 1st to 5th)",
+      desc: "Four-color junior house pique polos in vibrant Red, Emerald Green, Royal Blue, and Golden Yellow. Features structured contrast tipping on collars and cuffs, engineered with colorfast dyes that never fade across repeated sports day wash cycles.",
+      quote: "Uniting young learners in team spirit, camaraderie, and friendly competition.",
+      img: "/images/products/sports_primary_house_quad_polos.jpeg",
+      details: "100% Colorfast Reactive Dyes · Breathable Pique Weave · Anti-Chafing Flat Seams"
+    },
+    {
+      title: "Senior Inter-House Raglan Performance Kits",
+      categoryId: "house",
+      categoryTitle: "The Quad-House Shield",
+      categoryCover: "School house uniforms (6th to 12th Standard)",
+      desc: "Senior student house uniforms in color-coded raglan sleeves (Red, Sky Blue, Yellow, Green) paired with light grey tailored trousers and pleated skirts for house competitions.",
+      quote: "Dynamic house identity on sports day and beyond.",
+      img: "/images/products/senior_house_raglan_quad.jpeg",
+      details: "Colorfast Reactive Dyed Sleeves · Moisture-Wicking Body · Tailored Grey Bottoms"
+    },
+    {
+      title: "Four-House Inter-House Competition Polos",
+      categoryId: "house",
+      categoryTitle: "The Quad-House Shield",
       categoryCover: "School house uniforms (1st to 5th Standard)",
       desc: "Color-coded house uniforms in Red, Yellow, Blue, and Green with athletic contrast collars. Worn with tailored navy trousers or knife-pleated skirts for spirit rallies and sports meets.",
       quote: "House pride, sportsmanship, and teamwork on display.",
       img: "/images/products/school_house_uniform_quad.jpeg",
       details: "100% Colorfast Reactive Dyes · Breathable Pique Cotton · Structured Contrast Collar"
     },
-    { 
-      title: "Primary Sports Kits & Athletic Skorts", 
+
+    // 9. FIELD & PERFORMANCE (Athletics & Sports)
+    {
+      title: "Girls Field Sports Performance Raglan & Track Pants",
       categoryId: "sports",
-      categoryTitle: "For the Love of Sports",
+      categoryTitle: "Field & Performance",
+      categoryCover: "Sports uniforms (Girls Field Hockey & Athletics)",
+      desc: "Girls Play Stronger series. High-visibility yellow performance raglan polo t-shirt with navy contrast sleeves and sublimated dynamic chest chevrons, paired with flexible navy sports track pants engineered for freedom on the court and hockey field.",
+      quote: "Empowering young athletes to move faster, play harder, and lead.",
+      img: "/images/products/sports_hockey_chevron_girls.jpeg",
+      details: "Moisture-Wicking Micro-Pique · Ergonomic Raglan Cut · High-Stretch Athletic Track Pants"
+    },
+    {
+      title: "Varsity Court Athletic Polo & Track Pants",
+      categoryId: "sports",
+      categoryTitle: "Field & Performance",
+      categoryCover: "Sports uniforms (Basketball & Court Agility)",
+      desc: "Vibrant yellow collared athletic polo t-shirt featuring contrast navy sleeve ribbing and side panels, matched with breathable navy track pants with double-piped white side racing stripes for physical education and basketball tournaments.",
+      quote: "Dynamic court agility with dry-fit cooling technology.",
+      img: "/images/products/sports_basketball_yellow_polo.jpeg",
+      details: "Dry-Fit Micro-Mesh Poly · Shape-Retaining Collar · Contrast Side Racing Stripes"
+    },
+    {
+      title: "Turf Soccer Aerocool Jersey & Performance Pants",
+      categoryId: "sports",
+      categoryTitle: "Field & Performance",
+      categoryCover: "Sports uniforms (Soccer, Turf & Sprinting)",
+      desc: "Ultra-breathable athletic teamwear featuring a dynamic lime green body with contrast white raglan sleeves and ergonomic navy contour side panels. Paired with flexible navy sports track pants with white piping, engineered for maximum movement and aerodynamic speed on turf and track.",
+      quote: "Built for agility, endurance, and fearless moves on the field.",
+      img: "/images/products/sports_soccer_girl_performance.jpeg",
+      details: "Ultra-Light Aerocool Fabric · Ergonomic V-Neck Design · Quick-Drying & Wrinkle-Free"
+    },
+    {
+      title: "Secondary Athletic Polo & Navy Track Pants",
+      categoryId: "sports",
+      categoryTitle: "Field & Performance",
+      categoryCover: "Sports uniforms (6th to 12th Standard)",
+      desc: "Athletic heather grey polo t-shirts with contrast shoulder stripes and school crest, paired with navy performance track pants with white contrast piping.",
+      quote: "Athletic agility meets campus pride.",
+      img: "/images/products/secondary_athletic_polo_trackpants.jpeg",
+      details: "Dry-Fit Micro-Pique · Articulated Knee Panels · Embroidered Crest"
+    },
+    {
+      title: "Primary Sports Kits & Athletic Skorts",
+      categoryId: "sports",
+      categoryTitle: "Field & Performance",
       categoryCover: "Sports uniforms (1st to 5th Standard)",
       desc: "Moisture-wicking sky blue collared polo tees with school crest, paired with athletic track pants and pleated performance skorts with contrast piping for track, court, and soccer field.",
       quote: "Dynamic sportswear built for speed, agility, and sports days.",
@@ -364,75 +505,76 @@ export default function SchoolUniforms() {
     }
   ];
 
-  const filteredProducts = selectedCategory === "all" 
-    ? products 
+  const filteredProducts = selectedCategory === "all"
+    ? products
     : products.filter(p => p.categoryId === selectedCategory);
 
   return (
     <main ref={containerRef} className="bg-[#F8FAFC] text-[#0F172A] relative min-h-screen">
-      
-      {/* 1. DYNAMIC PARALLAX HERO - Oxford Collegiate Navy & Academic Gold */}
-      <section className="school-hero relative h-screen w-full overflow-hidden flex items-center justify-center bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#1E3A8A] text-white">
-        
-        {/* Floating Editorial Images (100% fully visible with object-contain, no heads cropped) */}
+      <PageScribbles theme="school" className="top-[100vh] inset-x-0 bottom-0 h-auto" />
+
+      {/* 1. DYNAMIC PARALLAX HERO - Transparent Editorial Mix-Blend Look */}
+      <section className="school-hero relative h-screen w-full overflow-hidden flex items-center justify-center bg-fmrg-bg">
+
+        {/* Floating Editorial Images */}
         <div className="absolute inset-0 w-full h-full pointer-events-none">
-          <div className="parallax-img absolute top-[14%] left-[3%] md:left-[5%] w-44 md:w-72 aspect-[3/4] p-2 bg-white/15 backdrop-blur-md shadow-2xl rounded-2xl border border-white/25 flex items-center justify-center overflow-hidden" data-speed="1.2">
-            <img 
-              src="/images/products/kindergarten_girl_pinafore.jpeg" 
-              className="w-full h-full object-contain" 
-              alt="Kindergarten Pinafore" 
+          <div className="parallax-img absolute top-[14%] left-[3%] md:left-[5%] w-44 md:w-72 aspect-[3/4] opacity-90 shadow-2xl rounded-2xl md:rounded-3xl overflow-hidden" data-speed="1.2">
+            <img
+              src="/images/products/kindergarten_girl_pinafore.jpeg"
+              className="w-full h-full object-cover object-top"
+              alt="Kindergarten Pinafore"
             />
           </div>
-          <div className="parallax-img absolute top-[40%] right-[3%] md:right-[6%] w-52 md:w-84 aspect-[3/4] p-2 bg-white/15 backdrop-blur-md shadow-2xl rounded-2xl border border-white/25 flex items-center justify-center overflow-hidden" data-speed="0.8">
-            <img 
-              src="/images/products/kindergarten_activity_wear.jpeg" 
-              className="w-full h-full object-contain" 
-              alt="Kindergarten Activity Wear" 
+          <div className="parallax-img absolute top-[40%] right-[3%] md:right-[6%] w-52 md:w-84 aspect-[3/4] opacity-90 shadow-2xl rounded-2xl md:rounded-3xl overflow-hidden" data-speed="0.8">
+            <img
+              src="/images/products/kindergarten_activity_wear.jpeg"
+              className="w-full h-full object-cover object-top"
+              alt="Kindergarten Activity Wear"
             />
           </div>
-          <div className="parallax-img absolute top-[70%] left-[16%] md:left-[24%] w-56 md:w-96 aspect-[3/4] p-2 bg-white/15 backdrop-blur-md shadow-2xl rounded-2xl border border-white/25 flex items-center justify-center overflow-hidden" data-speed="1.5">
-            <img 
-              src="/images/products/kindergarten_boy_shorts.jpeg" 
-              className="w-full h-full object-contain" 
-              alt="Kindergarten Plaid Shorts" 
+          <div className="parallax-img absolute top-[70%] left-[16%] md:left-[24%] w-56 md:w-96 aspect-[3/4] opacity-90 shadow-2xl rounded-2xl md:rounded-3xl overflow-hidden" data-speed="1.5">
+            <img
+              src="/images/products/kindergarten_boy_shorts.jpeg"
+              className="w-full h-full object-cover object-top"
+              alt="Kindergarten Plaid Shorts"
             />
           </div>
         </div>
 
         {/* Massive Editorial Typography */}
-        <div className="relative z-10 text-center w-full px-4">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 border border-white/30 mb-6 backdrop-blur-md shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            <span className="text-xs uppercase tracking-[0.25em] text-amber-300 font-semibold font-mono">
+        <div className="relative z-10 mix-blend-difference text-white text-center w-full px-4">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/40 mb-6">
+            <span className="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+            <span className="text-xs uppercase tracking-[0.25em] text-white font-semibold font-mono">
               Academy & Campus Uniform Atelier
             </span>
           </div>
 
           <h1 className="reveal-text font-fmrg-serif flex flex-col items-center justify-center">
-             <span className="text-[16vw] md:text-[14vw] leading-[0.85] tracking-tighter uppercase block overflow-hidden text-white drop-shadow-md">
-               <SplitText text="SCHOOL" />
-             </span>
-             <span className="text-[5vw] md:text-[3.8vw] italic lowercase font-light block mt-4 tracking-wide overflow-hidden text-amber-300 font-serif">
-               <SplitText text="built for kids." />
-             </span>
+            <span className="text-[16vw] md:text-[14vw] leading-[0.85] tracking-tighter uppercase block overflow-hidden">
+              <SplitText text="SCHOOL" />
+            </span>
+            <span className="text-[5vw] md:text-[3.8vw] italic font-light block mt-4 tracking-wide overflow-hidden opacity-90 font-fmrg-serif">
+              <SplitText text="built for kids." />
+            </span>
           </h1>
 
-          <p className="mt-8 max-w-xl mx-auto text-slate-200 font-fmrg-sans text-sm md:text-base leading-relaxed">
+          <p className="mt-8 max-w-xl mx-auto text-white/85 font-fmrg-sans text-sm md:text-base leading-relaxed">
             Durable, hypoallergenic, and disciplined school uniforms designed across all 9 academic stages from kindergarten explorations to proud senior house tournaments.
           </p>
         </div>
 
         {/* Scroll Indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 text-slate-300 pointer-events-none">
-          <span className="text-[10px] uppercase tracking-[0.25em] font-mono text-slate-300">Explore Lookbook</span>
-          <span className="w-px h-8 bg-gradient-to-b from-amber-400 to-transparent animate-pulse"></span>
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 text-white mix-blend-difference pointer-events-none">
+          <span className="text-[10px] uppercase tracking-[0.25em] font-mono opacity-80">Explore Lookbook</span>
+          <span className="w-px h-8 bg-white/60 animate-pulse"></span>
         </div>
       </section>
 
 
       {/* 2. THE SCHOOL LOOKBOOK CATEGORIES SHOWCASE */}
       <section className="py-24 md:py-32 px-8 md:px-14 max-w-[100rem] mx-auto border-b border-slate-200">
-        
+
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
           <div className="max-w-3xl">
@@ -464,15 +606,11 @@ export default function SchoolUniforms() {
             return (
               <div
                 key={cat.id}
-                onClick={() => {
-                  setSelectedCategory(isSelected ? "all" : cat.id);
-                  document.getElementById("catalog-filter")?.scrollIntoView({ behavior: "smooth" });
-                }}
-                className={`lookbook-card group relative cursor-pointer overflow-hidden rounded-2xl border p-7 md:p-8 transition-all duration-500 flex flex-col justify-between ${
-                  isSelected 
-                    ? "bg-[#0F172A] text-white border-[#0F172A] shadow-2xl scale-[1.02]" 
-                    : "bg-white hover:bg-slate-50/80 text-slate-900 border-slate-200 hover:border-blue-400 hover:shadow-xl"
-                }`}
+                onClick={() => handleCategorySelect(cat.id)}
+                className={`lookbook-card group relative cursor-pointer overflow-hidden rounded-2xl border p-7 md:p-8 transition-all duration-500 flex flex-col justify-between ${isSelected
+                  ? "bg-[#0F172A] text-white border-[#0F172A] shadow-2xl scale-[1.02]"
+                  : "bg-white hover:bg-slate-50/80 text-slate-900 border-slate-200 hover:border-blue-400 hover:shadow-xl"
+                  }`}
               >
                 <div>
                   {/* Top Bar with Number & Highlight Tag */}
@@ -480,58 +618,52 @@ export default function SchoolUniforms() {
                     <span className={`font-mono text-sm tracking-widest font-bold ${isSelected ? "text-amber-400" : "text-blue-600"}`}>
                       {cat.number}
                     </span>
-                    <span className={`text-[10px] tracking-widest uppercase font-semibold px-2.5 py-1 rounded-full border ${
-                      isSelected 
-                        ? "bg-amber-400/20 text-amber-300 border-amber-400/40" 
-                        : "bg-blue-50 text-blue-700 border-blue-200"
-                    }`}>
+                    <span className={`text-[10px] tracking-widest uppercase font-semibold px-2.5 py-1 rounded-full border ${isSelected
+                      ? "bg-amber-400/20 text-amber-300 border-amber-400/40"
+                      : "bg-blue-50 text-blue-700 border-blue-200"
+                      }`}>
                       {cat.highlight}
                     </span>
                   </div>
 
-                  {/* Category Visual Preview (Full image displayed with object-contain) */}
-                  <div className="relative w-full aspect-[16/10] mb-5 overflow-hidden rounded-xl bg-slate-100 border border-slate-200 p-2 flex items-center justify-center">
-                    <img 
-                      src={cat.img} 
-                      alt={cat.title} 
-                      className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" 
+                  {/* Category Visual Preview (Full-bleed card fill with object-cover) */}
+                  <div className="relative w-full aspect-[16/10] mb-5 overflow-hidden rounded-xl bg-slate-100 border border-slate-200">
+                    <img
+                      src={cat.img}
+                      alt={cat.title}
+                      className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
                     />
                   </div>
 
                   {/* Look Book Category Title */}
-                  <h3 className={`font-fmrg-serif text-2xl md:text-3xl mb-2 transition-colors ${
-                    isSelected ? "text-white" : "group-hover:text-blue-700"
-                  }`}>
+                  <h3 className={`font-fmrg-serif text-2xl md:text-3xl mb-2 transition-colors ${isSelected ? "text-white" : "group-hover:text-blue-700"
+                    }`}>
                     {cat.title}
                   </h3>
 
                   {/* What it Covers */}
                   <div className="mb-4">
-                    <span className={`inline-block text-xs uppercase tracking-wider font-semibold ${
-                      isSelected ? "text-amber-300" : "text-blue-700"
-                    }`}>
+                    <span className={`inline-block text-xs uppercase tracking-wider font-semibold ${isSelected ? "text-amber-300" : "text-blue-700"
+                      }`}>
                       ✦ {cat.covers}
                     </span>
                   </div>
 
                   {/* Description */}
-                  <p className={`font-fmrg-sans text-sm leading-relaxed mb-6 ${
-                    isSelected ? "text-slate-300" : "text-slate-600"
-                  }`}>
+                  <p className={`font-fmrg-sans text-sm leading-relaxed mb-6 ${isSelected ? "text-slate-300" : "text-slate-600"
+                    }`}>
                     {cat.desc}
                   </p>
                 </div>
 
                 {/* Footer Action */}
                 <div className={`pt-4 border-t flex items-center justify-between ${isSelected ? "border-slate-800" : "border-slate-100"}`}>
-                  <span className={`text-xs font-medium uppercase tracking-wider ${
-                    isSelected ? "text-amber-400 font-semibold" : "text-slate-500 group-hover:text-blue-600"
-                  }`}>
+                  <span className={`text-xs font-medium uppercase tracking-wider ${isSelected ? "text-amber-400 font-semibold" : "text-slate-500 group-hover:text-blue-600"
+                    }`}>
                     {isSelected ? "Showing Range Items ✓" : "View Collection Range →"}
                   </span>
-                  <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs transition-transform group-hover:translate-x-1 ${
-                    isSelected ? "bg-amber-400 text-slate-950 font-bold" : "bg-blue-50 text-blue-700"
-                  }`}>
+                  <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs transition-transform group-hover:translate-x-1 ${isSelected ? "bg-amber-400 text-slate-950 font-bold" : "bg-blue-50 text-blue-700"
+                    }`}>
                     →
                   </span>
                 </div>
@@ -563,19 +695,13 @@ export default function SchoolUniforms() {
 
           <div className="flex items-center gap-3 flex-wrap">
             <button
-              onClick={() => {
-                setSelectedCategory("sports");
-                document.getElementById("catalog-filter")?.scrollIntoView({ behavior: "smooth" });
-              }}
+              onClick={() => handleCategorySelect("sports")}
               className="px-5 py-2.5 rounded-full text-xs uppercase tracking-wider font-semibold bg-blue-700 text-white hover:bg-blue-800 transition-all shadow-md"
             >
               Filter Sports Wear Range →
             </button>
             <button
-              onClick={() => {
-                setSelectedCategory("house");
-                document.getElementById("catalog-filter")?.scrollIntoView({ behavior: "smooth" });
-              }}
+              onClick={() => handleCategorySelect("house")}
               className="px-5 py-2.5 rounded-full text-xs uppercase tracking-wider font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition-all shadow-md"
             >
               Filter House Kits →
@@ -624,17 +750,14 @@ export default function SchoolUniforms() {
           ].map((item, idx) => (
             <div
               key={idx}
-              onClick={() => {
-                setSelectedCategory(item.catId);
-                document.getElementById("catalog-filter")?.scrollIntoView({ behavior: "smooth" });
-              }}
+              onClick={() => handleCategorySelect(item.catId)}
               className="group cursor-pointer rounded-2xl overflow-hidden bg-white border border-slate-200 hover:border-blue-400 hover:shadow-xl transition-all duration-300 flex flex-col p-3"
             >
-              <div className="aspect-[3/4] overflow-hidden relative rounded-xl bg-slate-50 flex items-center justify-center p-2">
+              <div className="aspect-[3/4] overflow-hidden relative rounded-xl bg-slate-50">
                 <img
                   src={item.img}
                   alt={item.title}
-                  className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105"
+                  className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
                 />
                 <span className="absolute top-2 left-2 px-2.5 py-1 rounded-full text-[10px] uppercase tracking-wider font-semibold bg-slate-900/80 backdrop-blur-md text-white border border-white/20">
                   {item.tag}
@@ -662,18 +785,17 @@ export default function SchoolUniforms() {
       {/* 3. INTERACTIVE CATEGORY FILTER BAR */}
       <section id="catalog-filter" className="sticky top-20 z-30 bg-[#F8FAFC]/95 backdrop-blur-md py-4 px-8 md:px-14 border-b border-slate-200">
         <div className="max-w-[100rem] mx-auto flex items-center justify-between gap-4 overflow-x-auto hide-scrollbar">
-          
+
           <div className="flex items-center gap-2 shrink-0">
             <span className="text-xs uppercase tracking-widest text-slate-500 font-semibold mr-2 hidden sm:inline">
               Filter Range:
             </span>
             <button
-              onClick={() => setSelectedCategory("all")}
-              className={`px-4 py-2 rounded-full text-xs uppercase tracking-wider font-semibold transition-all ${
-                selectedCategory === "all"
-                  ? "bg-blue-700 text-white shadow-md font-semibold"
-                  : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
-              }`}
+              onClick={() => handleCategorySelect("all")}
+              className={`px-4 py-2 rounded-full text-xs uppercase tracking-wider font-semibold transition-all ${selectedCategory === "all"
+                ? "bg-blue-700 text-white shadow-md font-semibold"
+                : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
+                }`}
             >
               All Ranges ({products.length})
             </button>
@@ -685,12 +807,11 @@ export default function SchoolUniforms() {
               return (
                 <button
                   key={c.id}
-                  onClick={() => setSelectedCategory(c.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs uppercase tracking-wider transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
-                    active
-                      ? "bg-blue-700 text-white shadow-md font-semibold"
-                      : "bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200"
-                  }`}
+                  onClick={() => handleCategorySelect(c.id)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs uppercase tracking-wider transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 ${active
+                    ? "bg-blue-700 text-white shadow-md font-semibold"
+                    : "bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200"
+                    }`}
                 >
                   <span className={`w-1.5 h-1.5 rounded-full ${active ? "bg-amber-400" : "bg-slate-300"}`}></span>
                   {c.title}
@@ -705,7 +826,7 @@ export default function SchoolUniforms() {
 
       {/* 4. PRODUCT LISTING WITH FULL IMAGE VIEW (object-contain, exact ratio) */}
       <div className="max-w-[100rem] mx-auto pt-20 pb-32 px-8 md:px-14">
-        
+
         {/* Active Range Notice */}
         {selectedCategory !== "all" && (
           <div className="mb-16 p-6 rounded-2xl bg-blue-50/70 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -733,14 +854,14 @@ export default function SchoolUniforms() {
           {filteredProducts.map((p, i) => {
             const isEven = i % 2 === 0;
             return (
-              <div 
-                key={i} 
+              <div
+                key={i}
                 className={`product-section flex flex-col ${isEven ? 'lg:flex-row' : 'lg:flex-row-reverse'} gap-12 lg:gap-24 items-center`}
               >
-                
+
                 {/* Text Content */}
                 <div className="flex-1 w-full flex flex-col justify-center">
-                  
+
                   {/* Category Pill Tag */}
                   <div className="product-reveal flex items-center gap-3 mb-4">
                     <span className="px-3 py-1 rounded-full text-[11px] uppercase tracking-wider font-semibold bg-blue-100 text-blue-800 border border-blue-200">
@@ -755,21 +876,20 @@ export default function SchoolUniforms() {
                   <h2 className="product-title font-fmrg-serif text-3xl md:text-5xl mb-5 leading-tight text-slate-900">
                     <SplitText text={p.title} />
                   </h2>
-                  
-                  <div className="product-reveal mb-6 pl-5 border-l-2 border-blue-600 bg-blue-50/60 py-3 pr-4 rounded-r-lg">
+
+                  <div className="product-reveal mb-5 pl-5 border-l-2 border-blue-600 bg-blue-50/60 py-2.5 pr-4 rounded-r-lg">
                     <p className="font-fmrg-serif text-lg md:text-2xl text-slate-800 italic leading-snug">
                       "{p.quote}"
                     </p>
                   </div>
-                  
-                  <p className="product-reveal font-fmrg-sans text-base md:text-lg text-slate-600 leading-relaxed max-w-2xl mb-6">
+
+                  <p className="product-reveal font-fmrg-sans text-base text-slate-600 leading-relaxed max-w-xl mb-5 line-clamp-2">
                     {p.desc}
                   </p>
 
                   {/* Craftsmanship Specs */}
-                  <div className="product-reveal flex flex-col sm:flex-row sm:items-center gap-2 pt-4 border-t border-slate-200 mb-6">
-                    <span className="text-xs uppercase tracking-wider text-blue-700 font-bold shrink-0">Specifications:</span>
-                    <span className="text-xs text-slate-600 font-sans">{p.details}</span>
+                  <div className="product-reveal pt-3 border-t border-slate-200 mb-6">
+                    <span className="text-xs text-slate-500 font-mono tracking-wide">{p.details}</span>
                   </div>
 
                   <div className="product-reveal flex items-center gap-4">
@@ -784,18 +904,18 @@ export default function SchoolUniforms() {
 
                 </div>
 
-                {/* Image Content (100% Fully Shown with object-contain, No Heads Cropped) */}
-                <div className="w-full lg:w-5/12 aspect-[3/4] md:aspect-[4/5] relative overflow-hidden bg-white rounded-2xl shadow-xl border border-slate-200 p-4 flex items-center justify-center group">
-                  <img 
-                    src={p.img} 
-                    alt={p.title} 
-                    className="product-image w-full h-full object-contain filter drop-shadow-md transition-transform duration-700 group-hover:scale-105" 
+                {/* Image Content (Full-bleed card fill with object-cover) */}
+                <div className="w-full lg:w-5/12 aspect-[3/4] md:aspect-[4/5] relative overflow-hidden bg-white rounded-2xl shadow-xl border border-slate-200 group">
+                  <img
+                    src={p.img}
+                    alt={p.title}
+                    className="product-image w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
                   />
                   <div className="absolute top-4 right-4 bg-slate-900/80 backdrop-blur-md px-3 py-1 rounded-full text-white text-[11px] uppercase tracking-wider border border-white/20">
                     {p.categoryCover}
                   </div>
                 </div>
-                
+
               </div>
             );
           })}

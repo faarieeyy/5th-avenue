@@ -3,6 +3,7 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import SplitText from "@/components/SplitText";
+import PageScribbles from "@/components/PageScribbles";
 
 export default function Contact() {
   
@@ -22,7 +23,8 @@ export default function Contact() {
   });
 
   return (
-    <main className="min-h-screen bg-[var(--color-fmrg-bg)] text-[var(--color-fmrg-text)] pt-48 pb-24 px-8 md:px-12 flex flex-col justify-between">
+    <main className="relative min-h-screen bg-[var(--color-fmrg-bg)] text-[var(--color-fmrg-text)] pt-48 pb-24 px-8 md:px-12 flex flex-col justify-between overflow-hidden">
+      <PageScribbles theme="contact" />
       
       <div className="max-w-[100rem] mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-24">
         

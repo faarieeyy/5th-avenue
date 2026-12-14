@@ -1,209 +1,282 @@
 "use client";
 
-import { useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
-import Link from 'next/link';
-import SplitText from '@/components/SplitText';
+import { useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import Link from "next/link";
+import { useLenis } from "@studio-freight/react-lenis";
+import PageScribbles from "@/components/PageScribbles";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Home() {
-  const container = useRef(null);
+  const container = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [activeCollectionTab, setActiveCollectionTab] = useState<number>(0);
+  const orbitStageRef = useRef<HTMLDivElement>(null);
+  const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+  const [selectedHeroPhoto, setSelectedHeroPhoto] = useState<{ title: string; img: string; cat: string } | null>(null);
+  const lenis = useLenis();
 
-  useGSAP(() => {
-    // 1. Initial Load (Preloader finishes)
-    // No scroll indicator anymore
+  const handleSkipHero = () => {
+    const target = document.getElementById("studio-hero");
+    if (lenis && target) {
+      lenis.scrollTo(target, { duration: 1.2 });
+    } else if (target) {
+      target.scrollIntoView({ behavior: "smooth" });
+    } else {
+      window.scrollTo({ top: window.innerHeight * 15.5, behavior: "smooth" });
+    }
+  };
 
-    // 2. Hero Video Scrubbing (Canvas Image Sequence)
-    const setupScroll = () => {
-      // Hide the text initially
-      gsap.set(".hero-text", { yPercent: 50, opacity: 0 });
-      gsap.set(".hero-statement", { y: 20, opacity: 0 });
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setSubscribed(true);
+    setEmail("");
+  };
 
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const context = canvas.getContext("2d");
-      if (!context) return;
-      
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+  useGSAP(
+    () => {
+      // 1. Hero Video Scrubbing (886 WebP Frames)
+      const setupScroll = () => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const context = canvas.getContext("2d");
+        if (!context) return;
 
-      const frameCount = 886;
-      const currentFrame = (index: number) => `/hero-frames/frame_${(index + 1).toString().padStart(4, '0')}.webp`;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
 
-      const images: HTMLImageElement[] = [];
-      const seq = { frame: 0 };
+        const frameCount = 886;
+        const currentFrame = (index: number) =>
+          `/hero-frames/frame_${(index + 1).toString().padStart(4, "0")}.webp`;
 
-      for (let i = 0; i < frameCount; i++) {
-        const img = new Image();
-        img.src = currentFrame(i);
-        images.push(img);
-      }
+        const images: HTMLImageElement[] = [];
+        const seq = { frame: 0 };
 
-      function render() {
-        if (!context || !canvas) return;
-        const img = images[seq.frame];
-        if (!img || !img.complete || img.width === 0) return;
-        
-        context.clearRect(0, 0, canvas.width, canvas.height);
-        
-        // Draw image cover style
-        const hRatio = canvas.width / img.width;
-        const vRatio = canvas.height / img.height;
-        const ratio = Math.max(hRatio, vRatio);
-        const centerShift_x = (canvas.width - img.width * ratio) / 2;
-        const centerShift_y = (canvas.height - img.height * ratio) / 2;
-        
-        context.drawImage(img, 0, 0, img.width, img.height,
-                          centerShift_x, centerShift_y, img.width * ratio, img.height * ratio);
-      }
+        for (let i = 0; i < frameCount; i++) {
+          const img = new Image();
+          img.src = currentFrame(i);
+          images.push(img);
+        }
 
-      images[0].onload = render;
+        function render() {
+          if (!context || !canvas) return;
+          const img = images[seq.frame];
+          if (!img || !img.complete || img.width === 0) return;
 
-      window.addEventListener("resize", () => {
-        if (canvas) {
+          context.clearRect(0, 0, canvas.width, canvas.height);
+
+          const hRatio = canvas.width / img.width;
+          const vRatio = canvas.height / img.height;
+          const ratio = Math.max(hRatio, vRatio);
+          const centerShift_x = (canvas.width - img.width * ratio) / 2;
+          const centerShift_y = (canvas.height - img.height * ratio) / 2;
+
+          context.drawImage(
+            img,
+            0,
+            0,
+            img.width,
+            img.height,
+            centerShift_x,
+            centerShift_y,
+            img.width * ratio,
+            img.height * ratio
+          );
+        }
+
+        if (images[0].complete) {
+          render();
+        } else {
+          images[0].onload = render;
+        }
+
+        const handleResize = () => {
+          if (!canvas) return;
           canvas.width = window.innerWidth;
           canvas.height = window.innerHeight;
           render();
-        }
+        };
+        window.addEventListener("resize", handleResize);
+
+        gsap.set(".hero-text", { y: 50, opacity: 0 });
+        gsap.set(".hero-statement", { y: 24, opacity: 0 });
+        gsap.set(".hero-bottom-blend", { opacity: 0 });
+
+        const scrubTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: ".hero-section",
+            start: "top top",
+            end: "+=1500%",
+            pin: true,
+            scrub: 0.5,
+          },
+        });
+
+        scrubTl.to(
+          seq,
+          {
+            frame: frameCount - 1,
+            snap: "frame",
+            ease: "none",
+            duration: 0.88,
+            onUpdate: render,
+          },
+          0
+        );
+
+        scrubTl.to(
+          canvas,
+          {
+            opacity: 0.18,
+            ease: "power2.inOut",
+            duration: 0.1,
+          },
+          0.85
+        );
+
+        scrubTl.to(
+          ".hero-text",
+          {
+            y: 0,
+            opacity: 1,
+            ease: "power2.out",
+            duration: 0.1,
+          },
+          0.86
+        );
+
+        scrubTl.to(
+          ".hero-statement",
+          {
+            y: 0,
+            opacity: 0.9,
+            ease: "power2.out",
+            duration: 0.09,
+          },
+          0.91
+        );
+
+        scrubTl.to(
+          ".hero-skip-btn",
+          {
+            opacity: 0,
+            pointerEvents: "none",
+            duration: 0.06,
+          },
+          0.84
+        );
+
+        scrubTl.to(
+          ".hero-bottom-blend",
+          {
+            opacity: 1,
+            ease: "power2.out",
+            duration: 0.1,
+          },
+          0.88
+        );
+      };
+
+      setupScroll();
+
+      // 2. Subtle section & staggered card entrance animations
+      gsap.utils.toArray(".ref-reveal").forEach((el: any) => {
+        gsap.fromTo(
+          el,
+          { y: 28, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.8,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 86%",
+            },
+          }
+        );
       });
 
-      const scrubTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: ".hero-section",
-          start: "top top",
-          end: "+=1500%", // Increased scroll distance for video + statement animation
-          pin: true,
-          scrub: 0.5, // smooth scrubbing
-        }
+      gsap.utils.toArray(".ref-card-grid").forEach((grid: any) => {
+        const items = grid.querySelectorAll(".ref-card-item");
+        if (!items.length) return;
+        gsap.fromTo(
+          items,
+          { y: 36, scale: 0.96, opacity: 0 },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.75,
+            stagger: 0.1,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: grid,
+              start: "top 84%",
+            },
+          }
+        );
       });
-      
-      // Scrub the frames
-      scrubTl.to(seq, {
-        frame: frameCount - 1,
-        snap: "frame",
+
+      // 3. Continuous Diagonal 3D Cylinder Carousel
+      const stage = orbitStageRef.current;
+      const cards = gsap.utils.toArray<HTMLElement>(".orbit-photo-card");
+      const total = cards.length;
+      const orbitState = { angle: 0 };
+
+      // Organic vertical offsets + diagonal orbital tilt
+      const yOffsets = [-70, 55, -35, 80, -55, 30, -65, 65, -25, 75];
+
+      const updateOrbit = () => {
+        if (!stage || !total) return;
+        const w = stage.clientWidth;
+        const h = stage.clientHeight;
+        const rx = Math.min(w * 0.41, 560);
+        const ryDiagonal = Math.min(h * 0.16, 110);
+
+        cards.forEach((card, idx) => {
+          const a = orbitState.angle + (idx / total) * Math.PI * 2;
+          const x = Math.sin(a) * rx;
+          const z = Math.cos(a); // -1 = back, +1 = front
+          // Diagonal 3D ring tilt: sweeps diagonally across the stage
+          const y = yOffsets[idx % yOffsets.length] - Math.sin(a) * ryDiagonal;
+
+          const isFront = z >= 0;
+          const scale = isFront ? 0.88 + z * 0.18 : 0.68 + (z + 1) * 0.2;
+          const opacity = isFront ? 0.88 + z * 0.12 : 0.4 + (z + 1) * 0.4;
+          const blurPx = isFront ? 0 : Math.abs(z) * 3.2;
+
+          gsap.set(card, {
+            x,
+            y,
+            scale,
+            opacity,
+            zIndex: isFront ? 20 : 5,
+            filter: `blur(${blurPx.toFixed(1)}px)`,
+          });
+        });
+      };
+
+      updateOrbit();
+      gsap.to(orbitState, {
+        angle: Math.PI * 2,
+        duration: 28,
+        repeat: -1,
         ease: "none",
-        duration: 1,
-        onUpdate: render,
+        onUpdate: updateOrbit,
       });
-
-      // Text animation
-      scrubTl.to(".hero-text", {
-        yPercent: 0,
-        opacity: 1,
-        ease: "power2.out",
-        duration: 0.08
-      }, 0.88);
-
-      // Canvas fade out
-      scrubTl.to(canvas, {
-        opacity: 0,
-        ease: "power2.inOut",
-        duration: 0.08
-      }, 0.88);
-
-      // Subtitle statement appears cleanly with 90% opacity in dark tone
-      scrubTl.to(".hero-statement", {
-        y: 0,
-        opacity: 0.9,
-        ease: "power2.out",
-        duration: 0.08
-      }, 0.90);
-    };
-
-    setupScroll();
-
-    // 3. (Removed standalone statement section)
-
-    // 4. Products Horizontal Scroll with Dynamic Color Transitions
-    const track = document.querySelector(".products-track") as HTMLElement;
-    const calculateDistance = () => {
-      if (!track) return -window.innerWidth * 2.5;
-      return -(track.scrollWidth - window.innerWidth + 80);
-    };
-
-    const productsTl = gsap.timeline({
-      scrollTrigger: {
-        trigger: ".products-section",
-        start: "top top",
-        end: "+=300%",
-        pin: true,
-        scrub: 1,
-        invalidateOnRefresh: true,
-      }
-    });
-
-    // Animate the horizontal track
-    productsTl.to(".products-track", { 
-      x: calculateDistance, 
-      ease: "none" 
-    }, 0);
-    
-    // Dynamic background color transitions across specific category palettes:
-    // 0.00 -> 0.30: School (#0F172A - Oxford Collegiate Navy)
-    // 0.30 -> 0.65: Healthcare (#0D9488 - Luminous Surgical Teal)
-    // 0.65 -> 1.00: Work Wear (#0B0F17 - Executive Midnight Obsidian)
-    productsTl.to(".products-section", { 
-      backgroundColor: "#0D9488", 
-      ease: "power2.inOut", 
-      duration: 0.08 
-    }, 0.28);
-
-    productsTl.to(".products-section", { 
-      backgroundColor: "#0B0F17", 
-      ease: "power2.inOut", 
-      duration: 0.08 
-    }, 0.60);
-
-    // 5. Superstar Entry (Asymmetric Grid Reveal from Left, Play/Reverse on scroll)
-    const superstarTl = gsap.timeline({
-      scrollTrigger: {
-        trigger: ".split-grid-section",
-        start: "top 70%",
-        toggleActions: "play reverse play reverse",
-      }
-    });
-
-    superstarTl.fromTo(".superstar-entry",
-      { x: "-100vw", opacity: 0 },
-      { x: "0", opacity: 1, duration: 1.2, ease: "power3.out" }
-    ).fromTo(".metric-item", 
-      { y: 50, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.8, stagger: 0.15, ease: "power2.out" },
-      "-=0.6"
-    );
-
-    // 6. About Section Reveal
-    gsap.fromTo(".about-anim", 
-      { y: 30, opacity: 0 },
-      { y: 0, opacity: 1, duration: 1, stagger: 0.15, ease: "power3.out", 
-        scrollTrigger: { trigger: ".about-section", start: "top 75%" }
-      }
-    );
-
-    gsap.to(".split-image", {
-      yPercent: 20,
-      ease: "none",
-      scrollTrigger: {
-        trigger: ".split-grid-section",
-        start: "top bottom",
-        end: "bottom top",
-        scrub: true,
-      }
-    });
-
-  }, { scope: container });
+    },
+    { scope: container }
+  );
 
   return (
-    <main ref={container} className="bg-transparent text-[var(--color-fmrg-text)] overflow-hidden">
-      
-      {/* 1. HERO */}
-      <section className="hero-section relative h-screen w-full flex items-center justify-center overflow-hidden z-0 bg-black">
-        
+    <main ref={container} className="bg-white text-[#111111] overflow-hidden">
+      {/* 1. HERO SCROLL ANIMATION (886 WebP Frames -> 5TH AVENUE Reveal) */}
+      <section className="hero-section relative h-screen w-full flex items-center justify-center overflow-hidden z-0 bg-[var(--color-fmrg-bg)]">
         <div className="hero-media absolute inset-0 z-0 w-full h-full overflow-hidden bg-[var(--color-fmrg-bg)]">
           <canvas ref={canvasRef} className="absolute top-0 left-0 w-full h-full"></canvas>
         </div>
@@ -222,309 +295,343 @@ export default function Home() {
           </div>
         </div>
 
+        {/* Soft Bottom Blend into Studio Hero (only appears after scroll animation completes) */}
+        <div className="hero-bottom-blend pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[#ECEAE6]/90 z-10 opacity-0" />
+
+        {/* Centered Small Skip Button */}
+        <button
+          type="button"
+          onClick={handleSkipHero}
+          aria-label="Skip scroll animation"
+          className="hero-skip-btn absolute bottom-6 left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/25 text-white text-[10px] font-mono uppercase tracking-[0.22em] transition-colors cursor-pointer shadow-md"
+        >
+          Skip ↓
+        </button>
       </section>
 
-      {/* 3. PRODUCTS HORIZONTAL SCROLL with dynamic specific category colors */}
-      {/* Starts with School (#0F172A) -> Healthcare (#0D9488) -> Work Wear (#0B0F17) */}
-      <section className="products-section relative h-screen w-full bg-[#0F172A] text-white overflow-hidden flex flex-col justify-center transition-colors duration-500">
-        
-        {/* Editorial Header */}
-        <div className="absolute top-12 md:top-16 left-8 md:left-14 right-8 md:right-14 z-20 flex flex-col md:flex-row md:items-end justify-between gap-4 pointer-events-none">
-          <div>
-            <div className="flex items-center gap-2.5 mb-2">
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-              <p className="fmrg-nav-link text-white/80 text-xs tracking-[0.2em] uppercase font-semibold">Curated Garment Lineup</p>
-            </div>
-            <h3 className="font-fmrg-serif text-3xl md:text-5xl lg:text-6xl text-white tracking-tight leading-none drop-shadow-sm">
-              Core Products
-            </h3>
-          </div>
+      {/* 2. ORBITING COLLAGE HERO SECTION (Reference Video Style with Available Uniform Pictures) */}
+      <section
+        id="studio-hero"
+        className="relative bg-[#F6F5F1] overflow-hidden min-h-[92vh] flex items-center justify-center py-24 md:py-32 px-6"
+      >
+        {/* Playful Dress-Related Children-Style Background Scribbles */}
+        <PageScribbles theme="dressHero" className="inset-0 z-0" />
+        {/* Orbiting / Rotating 3D Photo Ring */}
+        <div
+          ref={orbitStageRef}
+          className="absolute inset-0 max-w-[96rem] mx-auto flex items-center justify-center"
+        >
+          {[
+            {
+              title: "Primary Flared Skirt & Shirt",
+              cat: "School Uniforms",
+              img: "/images/products/primary_girl_skirt_uniform.jpeg",
+            },
+            {
+              title: "Navy Executive Corporate Suite",
+              cat: "Work Wear",
+              img: "/images/work/work_10.jpeg",
+            },
+            {
+              title: "Consultant Doctor Lab Coat",
+              cat: "Healthcare",
+              img: "/images/products/medical_doctor_full_coat_male.jpeg",
+            },
+            {
+              title: "Quad-House Chevron Sports Kit",
+              cat: "Sports Wear",
+              img: "/images/products/sports_house_quad_chevron.jpeg",
+            },
+            {
+              title: "Sky-Blue Striped Formals",
+              cat: "Work Wear",
+              img: "/images/work/work_01.jpeg",
+            },
+            {
+              title: "Black Hospitality Waistcoat",
+              cat: "Work Wear",
+              img: "/images/work/work_06.jpeg",
+            },
+            {
+              title: "Cobalt V-Neck Scrubs",
+              cat: "Healthcare",
+              img: "/images/products/medical_royal_blue_scrub_set.jpeg",
+            },
+            {
+              title: "High-Vis Safety Workwear",
+              cat: "Work Wear",
+              img: "/images/work/work_04.jpeg",
+            },
+            {
+              title: "Kindergarten Pinafore",
+              cat: "School Uniforms",
+              img: "/images/products/kindergarten_girl_pinafore.jpeg",
+            },
+            {
+              title: "Girls Field Hockey Kit",
+              cat: "Sports Wear",
+              img: "/images/products/sports_hockey_chevron_girls.jpeg",
+            },
+          ].map((card) => (
+            <button
+              key={card.title}
+              type="button"
+              onClick={() => setSelectedHeroPhoto(card)}
+              aria-label={`Preview ${card.title}`}
+              className="orbit-photo-card pointer-events-auto absolute w-28 sm:w-36 md:w-44 aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border-2 border-white/95 bg-white cursor-pointer hover:brightness-105 transition-[filter] duration-300"
+            >
+              <img
+                src={card.img}
+                alt={card.title}
+                className="w-full h-full object-cover object-top"
+              />
+            </button>
+          ))}
+        </div>
 
-          {/* Collection indicator badges */}
-          <div className="flex items-center gap-2 pointer-events-auto">
-            <Link 
-              href="/school-uniforms" 
-              className="px-3.5 py-1.5 rounded-full border border-white/20 bg-black/30 hover:bg-blue-900 text-white/90 hover:text-white text-xs tracking-wider uppercase transition-all backdrop-blur-md flex items-center gap-2"
+        {/* Center Typography (mix-blend-difference on z-30 directly blends with #F6F5F1 bg and orbiting photos) */}
+        <div className="relative text-center max-w-2xl mx-auto pointer-events-none">
+          <div className="relative z-[30] mix-blend-difference text-white">
+            <h2 className="font-fmrg-sans font-bold text-5xl sm:text-6xl md:text-7xl leading-[0.95] tracking-tight mb-4">
+              Beyond
+              <br />
+              the uniform
+            </h2>
+            <p className="font-fmrg-sans text-xs sm:text-sm text-white/90 max-w-sm mx-auto leading-relaxed mb-6">
+              Tailored precision, breathable fabrics, and cohesive identity across schools, healthcare, and corporate teams.
+            </p>
+          </div>
+          <div className="relative z-[35] pointer-events-auto inline-flex items-center gap-3">
+            <Link
+              href="/all-collections"
+              className="px-6 py-2.5 rounded-full bg-[#111111] hover:bg-neutral-800 text-white text-[11px] font-mono uppercase tracking-[0.2em] transition-colors shadow-md"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-              School
-            </Link>
-            <Link 
-              href="/healthcare-uniforms" 
-              className="px-3.5 py-1.5 rounded-full border border-white/20 bg-black/30 hover:bg-teal-700 text-white/90 hover:text-white text-xs tracking-wider uppercase transition-all backdrop-blur-md flex items-center gap-2"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-teal-300"></span>
-              Healthcare
-            </Link>
-            <Link 
-              href="/work-wear" 
-              className="px-3.5 py-1.5 rounded-full border border-white/20 bg-black/30 hover:bg-slate-900 text-white/90 hover:text-white text-xs tracking-wider uppercase transition-all backdrop-blur-md flex items-center gap-2"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
-              Work Wear
+              All Collections →
             </Link>
           </div>
         </div>
 
-        {/* Dynamic horizontal track with curated core items */}
-        <div className="products-track flex h-[58vh] md:h-[62vh] w-max mt-28 md:mt-32 items-center pl-8 md:pl-14 pr-24 gap-6 md:gap-10">
-          
+        {/* Sculptural Curved Bottom Transition into White */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 leading-none z-20">
+          <svg
+            viewBox="0 0 1440 80"
+            preserveAspectRatio="none"
+            className="w-full h-10 md:h-16 block"
+          >
+            <path
+              d="M0,15 C380,85 1060,85 1440,15 L1440,80 L0,80 Z"
+              fill="#FFFFFF"
+            />
+          </svg>
+        </div>
+      </section>
+
+      {/* Enlarged Photo Lightbox Modal (When clicking any orbiting hero photo) */}
+      {selectedHeroPhoto && (
+        <div
+          onClick={() => setSelectedHeroPhoto(null)}
+          className="fixed inset-0 z-[200] bg-black/55 backdrop-blur-md flex items-center justify-center p-4 sm:p-8 cursor-pointer animate-[fadeIn_0.25s_ease-out]"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-3xl w-full bg-[#F6F5F1] rounded-3xl overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.35)] border border-black/10 p-4 sm:p-6 cursor-default"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-mono uppercase tracking-widest text-neutral-500">
+                  {selectedHeroPhoto.cat}
+                </span>
+                <span className="text-neutral-300">•</span>
+                <h3 className="font-fmrg-serif text-base sm:text-lg text-[#111111]">
+                  {selectedHeroPhoto.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedHeroPhoto(null)}
+                aria-label="Close preview"
+                className="w-8 h-8 rounded-full bg-white hover:bg-neutral-200 text-[#111111] flex items-center justify-center text-sm shadow-xs cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="aspect-[4/3] sm:aspect-[16/11] w-full rounded-2xl overflow-hidden bg-white">
+              <img
+                src={selectedHeroPhoto.img}
+                alt={selectedHeroPhoto.title}
+                className="w-full h-full object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 3. FOUR-COLUMN SECTOR CARDS */}
+      <section className="bg-white py-10 md:py-14 px-6 md:px-10">
+        <div className="ref-card-grid max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
           {[
-            { 
-              cat: "School", 
-              title: "Primary Girls Skirt & Shirt Set", 
-              desc: "Tailored white short-sleeve shirt with contrast collar trim paired with a box-pleated flared navy skirt in durable wrinkle-resistant fabric.",
+            {
+              title: "SCHOOL",
               img: "/images/products/primary_girl_skirt_uniform.jpeg",
               href: "/school-uniforms",
-              tag: "Pleated Skirt & Shirt",
-              accent: "#38BDF8",
-              badge: "bg-blue-950/70 text-blue-100 border-blue-400/50"
             },
-            { 
-              cat: "School", 
-              title: "Quad-House Chevron Sports Kit", 
-              desc: "Breathable dry-fit poly-mesh sports jersey featuring sublimated color-coded chevrons and navy sleeves, paired with matching track pants.",
-              img: "/images/products/sports_house_quad_chevron.jpeg",
-              href: "/school-uniforms",
-              tag: "Sublimated Sports Kit",
-              accent: "#F59E0B",
-              badge: "bg-blue-950/70 text-amber-200 border-amber-400/50"
-            },
-            { 
-              cat: "Healthcare", 
-              title: "Consultant Doctor Lab Coat", 
-              desc: "Tailored full-length white medical coat featuring notched lapels, chest pen pocket, deep utility hip pockets, and matching white medical trousers.",
+            {
+              title: "HEALTHCARE",
               img: "/images/products/medical_doctor_full_coat_male.jpeg",
               href: "/healthcare-uniforms",
-              tag: "Full-Length White Coat",
-              accent: "#5EEAD4",
-              badge: "bg-teal-950/70 text-teal-100 border-teal-400/50"
             },
-            { 
-              cat: "Healthcare", 
-              title: "Royal Blue V-Neck Scrub Suit", 
-              desc: "Cobalt royal blue scrub top with contrast white neckline piping and dual slant pockets, paired with ergonomic flexible drawstring trousers.",
-              img: "/images/products/medical_royal_blue_scrub_set.jpeg",
-              href: "/healthcare-uniforms",
-              tag: "V-Neck Scrub Suit",
-              accent: "#5EEAD4",
-              badge: "bg-teal-950/70 text-teal-100 border-teal-400/50"
-            },
-            { 
-              cat: "Work Wear", 
-              title: "Corporate Formal Trousers", 
-              desc: "Tailored slim-fit poly-viscose formal trousers with permanent front creases, functional side pockets, and durable belt loops for daily office wear.",
-              img: "/images/products/corporate_formal_trousers_1789840370513.webp",
+            {
+              title: "WORK WEAR",
+              img: "/images/work/work_01.jpeg",
               href: "/work-wear",
-              tag: "Tailored Formal Trousers",
-              accent: "#38BDF8",
-              badge: "bg-slate-950/70 text-sky-200 border-sky-400/50"
             },
-            { 
-              cat: "Work Wear", 
-              title: "Mercerized Polo T-Shirt", 
-              desc: "Premium combed cotton pique polo shirt with structured rib-knit collar, 2-button placket, and colorfast weave engineered for company branding.",
-              img: "/images/products/corporate_polo_tees_1789840388961.webp",
-              href: "/work-wear",
-              tag: "Pique Cotton Polo",
-              accent: "#86EFAC",
-              badge: "bg-slate-950/70 text-emerald-200 border-emerald-400/50"
-            }
-          ].map((prod, idx) => (
-            <Link 
-              href={prod.href}
-              key={idx} 
-              className="w-[74vw] sm:w-[48vw] md:w-[30vw] lg:w-[24vw] h-full flex flex-col shrink-0 group select-none cursor-pointer"
+            {
+              title: "SPORTS",
+              img: "/images/products/sports_house_quad_chevron.jpeg",
+              href: "/sports-wear",
+            },
+          ].map((cat) => (
+            <Link
+              key={cat.title}
+              href={cat.href}
+              className="ref-card-item group relative aspect-[3/4] rounded-xl overflow-hidden bg-[#E5E2DD] block shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-500"
             >
-              <div className="w-full h-[76%] mb-3 flex items-center justify-center overflow-hidden relative rounded-xl border border-white/15 shadow-2xl bg-black/50 backdrop-blur-md transition-all duration-500 group-hover:border-white/40 group-hover:shadow-[0_25px_50px_rgba(0,0,0,0.45)] p-2">
-                <img 
-                  src={prod.img} 
-                  alt={prod.title} 
-                  className="w-full h-full object-contain transition-transform duration-700 ease-out group-hover:scale-105" 
-                />
-                
-                {/* Specific colored category badge */}
-                <div className="absolute top-4 left-4 z-10">
-                  <span className={`px-2.5 py-1 rounded-full text-[10px] tracking-wider uppercase font-medium border backdrop-blur-md ${prod.badge}`}>
-                    {prod.cat}
-                  </span>
-                </div>
-
-                {/* Specific garment detail chip */}
-                <div className="absolute top-4 right-4 z-10">
-                  <span className="px-2 py-0.5 rounded text-[10px] tracking-wide text-white/80 bg-black/60 backdrop-blur-md border border-white/10 font-sans">
-                    {prod.tag}
-                  </span>
-                </div>
-
-                {/* View link indicator on hover */}
-                <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
-                  <span className="text-[11px] uppercase tracking-wider text-white font-medium bg-white/20 backdrop-blur-md px-3 py-1 rounded-full border border-white/30">
-                    Explore →
-                  </span>
-                </div>
-              </div>
-
-              {/* Title & metadata */}
-              <div className="flex flex-col text-white">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="fmrg-nav-link text-[10px] text-white/60 uppercase tracking-widest">{prod.cat}</span>
-                  <span className="text-white/30">•</span>
-                  <span className="text-[11px] text-white/80 font-mono tracking-wide">{prod.tag}</span>
-                </div>
-                <h4 className="font-fmrg-serif text-lg md:text-xl text-white group-hover:text-[var(--color-fmrg-highlight)] transition-colors duration-300 line-clamp-1">
-                  {prod.title}
-                </h4>
-                <p className="text-xs text-white/70 font-sans mt-1 line-clamp-2 leading-relaxed">
-                  {prod.desc}
-                </p>
+              <img
+                src={cat.img}
+                alt={cat.title}
+                className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
+              <div className="absolute bottom-4 left-4 text-white">
+                <h3 className="font-fmrg-sans font-semibold text-sm md:text-base tracking-wide uppercase leading-tight">
+                  {cat.title}
+                </h3>
+                <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-white/80 group-hover:text-white transition-colors">
+                  SHOP NOW
+                </span>
               </div>
             </Link>
           ))}
-
         </div>
       </section>
 
-      {/* 4. ABOUT & CAPABILITIES */}
-      <section className="about-section py-32 md:py-48 px-8 md:px-12 max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row gap-16 md:gap-32">
-          <div className="md:w-1/2">
-            <h2 className="about-anim font-fmrg-serif text-5xl md:text-7xl leading-none mb-12">Built Around<br/>Your Requirements.</h2>
-            <p className="about-anim font-fmrg-sans text-2xl leading-relaxed text-gray-700 mb-12">
-              We are a dedicated manufacturing partner, building complete corporate and institutional apparel solutions where discipline meets everyday comfort.
+      {/* 4. NEW ARRIVALS (4-Column Studio Grid) */}
+      <section className="bg-white py-10 md:py-14 px-6 md:px-10">
+        <div className="ref-reveal max-w-6xl mx-auto">
+          <div className="text-center mb-8 md:mb-10">
+            <h2 className="font-fmrg-sans font-bold text-2xl sm:text-3xl tracking-tight uppercase text-[#111111] mb-2">
+              NEW ARRIVALS
+            </h2>
+            <p className="text-xs md:text-sm text-neutral-500">
+              Timeless pieces crafted with premium fabrics
             </p>
-            <div className="about-anim">
-              <Link href="/about" className="fmrg-hover group">
-                <span className="fmrg-hover-inner font-fmrg-sans fmrg-nav-link text-[var(--color-fmrg-accent)]" data-text="Read Our Story">Read Our Story</span>
-              </Link>
-            </div>
           </div>
-          
-          <div className="md:w-1/2 grid grid-cols-1 sm:grid-cols-2 gap-12">
+
+          <div className="ref-card-grid grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
             {[
-              { num: "01", title: "Premium Fabrics", desc: "Sourced globally for breathability and extreme durability." },
-              { num: "02", title: "Custom Branding", desc: "Precision embroidery mapping your exact brand colors." },
-              { num: "03", title: "Custom Sizing", desc: "Tailored fitting beyond standard off-the-rack solutions." },
-              { num: "04", title: "Bulk Capacity", desc: "Robust manufacturing ready for institutional scales." }
-            ].map(item => (
-              <div key={item.num} className="about-anim border-t border-[var(--color-fmrg-text)] pt-6">
-                <span className="fmrg-nav-link text-[var(--color-fmrg-accent)] block mb-4">{item.num}</span>
-                <h4 className="font-fmrg-serif text-2xl mb-2">{item.title}</h4>
-                <p className="font-fmrg-sans text-sm text-gray-600">{item.desc}</p>
-              </div>
+              {
+                title: "Cobalt V-Neck Scrubs",
+                img: "/images/products/medical_royal_blue_scrub_set.jpeg",
+                href: "/healthcare-uniforms",
+              },
+              {
+                title: "High-Vis Safety Workwear",
+                img: "/images/work/work_04.jpeg",
+                href: "/work-wear",
+              },
+              {
+                title: "Kindergarten Pinafore",
+                img: "/images/products/kindergarten_girl_pinafore.jpeg",
+                href: "/school-uniforms",
+              },
+              {
+                title: "Turf Soccer Performance",
+                img: "/images/sports/sport_05.jpeg",
+                href: "/sports-wear",
+              },
+            ].map((item) => (
+              <Link
+                key={item.title}
+                href={item.href}
+                className="ref-card-item group relative aspect-[3/4] rounded-xl overflow-hidden bg-[#E5E2DD] block shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-500"
+              >
+                <img
+                  src={item.img}
+                  alt={item.title}
+                  className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 5. DEDICATED COLLECTIONS SHOWCASE (School · Healthcare · Corporate) */}
-      <section className="split-grid-section px-8 md:px-12 pb-32 max-w-[100rem] mx-auto pt-48 overflow-hidden bg-slate-50/70 border-t border-slate-200">
-        <div className="superstar-entry grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-32 items-center">
-          
-          {/* Flagship Product Showcase (100% Fully Shown with object-contain, exact ratio) */}
-          <div className="relative h-[80vh] w-full overflow-hidden rounded-2xl bg-white border border-slate-200 shadow-2xl flex flex-col p-4 md:p-6 justify-between group">
-             {/* Main Image View */}
-             <div className="relative w-full flex-1 flex items-center justify-center overflow-hidden">
-                <img 
-                  key={activeCollectionTab}
-                  src={
-                    activeCollectionTab === 0 
-                      ? "/images/products/sports_house_quad_chevron.jpeg"
-                      : activeCollectionTab === 1
-                      ? "/images/products/medical_female_doctor_coat.jpeg"
-                      : "/images/products/new_winter_waistcoat.webp"
-                  } 
-                  className="w-full h-full object-contain filter drop-shadow-md transition-all duration-700 ease-out" 
-                  alt={
-                    activeCollectionTab === 0
-                      ? "5th Avenue School House Uniforms"
-                      : activeCollectionTab === 1
-                      ? "5th Avenue Healthcare Doctor Consultation Uniform"
-                      : "5th Avenue Corporate Executive Waistcoat"
-                  } 
-                />
-             </div>
-             
-             {/* Card Caption Strip */}
-             <div className="mt-4 pt-3 border-t border-black/10 flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] uppercase font-mono tracking-wider text-slate-500 block">
-                    {activeCollectionTab === 0 && "School House Spirit · Courage · Discipline · Harmony · Excellence"}
-                    {activeCollectionTab === 1 && "Clinical Consultation Coat · Antimicrobial Fluid Barrier"}
-                    {activeCollectionTab === 2 && "Executive Waistcoat Duo · Luxury Corporate & Hospitality"}
-                  </span>
-                  <h4 className="font-fmrg-serif text-base md:text-lg text-slate-900 line-clamp-1">
-                    {activeCollectionTab === 0 && "Quad-House Athletic & Academy Uniforms"}
-                    {activeCollectionTab === 1 && "Physician Consultation & Clinical OPD Coat"}
-                    {activeCollectionTab === 2 && "Executive Hospitality & Corporate Waistcoats"}
-                  </h4>
-                </div>
-                <Link 
-                  href={
-                    activeCollectionTab === 0
-                      ? "/school-uniforms"
-                      : activeCollectionTab === 1
-                      ? "/healthcare-uniforms"
-                      : "/work-wear"
-                  } 
-                  className="px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-colors shrink-0 shadow-sm inline-flex items-center gap-1.5"
-                >
-                  <span>Explore</span>
-                  <span>→</span>
-                </Link>
-             </div>
+      {/* 5. DESIGNED FOR EVERY SECTOR (Split Editorial Banner) */}
+      <section className="mt-8 bg-gradient-to-r from-[#F4F3F1] via-[#FAF9F7] to-[#EAE8E4] overflow-hidden">
+        <div className="ref-reveal max-w-6xl mx-auto px-6 md:px-10 grid grid-cols-1 md:grid-cols-12 items-center gap-8 min-h-[54vh]">
+          {/* Left Copy */}
+          <div className="md:col-span-6 py-14 md:py-20 flex flex-col items-start">
+            <h2 className="font-fmrg-sans font-bold text-3xl sm:text-4xl md:text-5xl leading-[1.06] tracking-tight uppercase text-[#111111] mb-4">
+              DESIGNED FOR
+              <br />
+              EVERY SECTOR
+            </h2>
+            <p className="font-fmrg-sans text-sm md:text-base text-neutral-600 mb-7">
+              Comfort meets modern institutional aesthetic
+            </p>
+            <Link
+              href="/all-collections"
+              className="px-6 py-2.5 border border-[#111111] hover:bg-[#111111] text-[#111111] hover:text-white text-[10px] font-mono uppercase tracking-[0.2em] transition-colors"
+            >
+              EXPLORE COLLECTION
+            </Link>
           </div>
 
-          <div className="flex flex-col gap-16 md:gap-20 pt-8 md:pt-16">
-            
-            <div className="metric-item">
-              <h3 className="font-fmrg-serif fmrg-stat-number mb-4">03</h3>
-              <p className="font-fmrg-sans fmrg-nav-link text-[var(--color-fmrg-text)] mb-6">
-                Dedicated Collections<br/>(School, Healthcare, Corporate)
-              </p>
-              
-              {/* Interactive Category Selector Pills */}
-              <div className="flex flex-wrap gap-2.5">
-                {[
-                  { label: "01 School Uniforms", idx: 0 },
-                  { label: "02 Healthcare", idx: 1 },
-                  { label: "03 Work Wear", idx: 2 }
-                ].map((tab) => (
-                  <button
-                    key={tab.idx}
-                    onClick={() => setActiveCollectionTab(tab.idx)}
-                    className={`px-4 py-2 rounded-full text-xs font-mono uppercase tracking-wider transition-all cursor-pointer ${
-                      activeCollectionTab === tab.idx
-                        ? "bg-[#171717] text-white shadow-lg font-bold scale-105"
-                        : "bg-black/5 hover:bg-black/10 text-slate-700 border border-black/10"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="metric-item">
-              <h3 className="font-fmrg-serif fmrg-stat-number mb-4">100%</h3>
-              <p className="font-fmrg-sans fmrg-nav-link text-[var(--color-fmrg-text)]">
-                Custom Branding & Fitting<br/>Made for Your Identity
-              </p>
-            </div>
-
-            <div className="metric-item pt-8 border-t border-[var(--color-fmrg-muted)]">
-              <Link href="/contact" className="fmrg-hover group inline-block">
-                <span className="fmrg-hover-inner font-fmrg-sans fmrg-nav-link text-[var(--color-fmrg-accent)] font-semibold" data-text="Request a Quote">
-                  Request a Quote
-                </span>
-              </Link>
-            </div>
-
+          {/* Right Group Uniform Photo */}
+          <div className="md:col-span-6 h-[42vh] md:h-[58vh] w-full overflow-hidden">
+            <img
+              src="/images/work/work_10.jpeg"
+              alt="Designed for every sector"
+              className="w-full h-full object-cover object-top"
+            />
           </div>
-
         </div>
       </section>
 
+      {/* 6. JOIN OUR NEWSLETTER */}
+      <section className="bg-[#EBE9E5] py-14 md:py-16 px-6 md:px-10 border-t border-black/5">
+        <div className="ref-reveal max-w-6xl mx-auto">
+          <h3 className="font-fmrg-sans font-bold text-base md:text-lg uppercase tracking-tight text-[#111111] mb-1">
+            JOIN OUR NEWSLETTER
+          </h3>
+          <p className="text-xs md:text-sm text-neutral-600 mb-5">
+            Get updates on arrivals and institutional offers
+          </p>
+
+          <form onSubmit={handleSubscribe} className="flex max-w-md">
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter your email"
+              className="flex-1 bg-transparent border border-[#111111] px-4 py-2.5 text-xs md:text-sm text-[#111111] placeholder:text-neutral-500 focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="px-6 py-2.5 bg-[#111111] hover:bg-neutral-800 text-white text-[10px] font-mono uppercase tracking-[0.2em] transition-colors cursor-pointer shrink-0"
+            >
+              SUBSCRIBE
+            </button>
+          </form>
+
+          {subscribed && (
+            <p className="text-xs text-emerald-700 mt-3 font-medium">
+              Thank you for subscribing. Our atelier team will keep you updated.
+            </p>
+          )}
+        </div>
+      </section>
     </main>
   );
 }
