@@ -16,6 +16,7 @@ export default function Home() {
   const orbitStageRef = useRef<HTMLDivElement>(null);
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [activeArrivalIdx, setActiveArrivalIdx] = useState<number>(0);
   const [selectedHeroPhoto, setSelectedHeroPhoto] = useState<{ title: string; img: string; cat: string } | null>(null);
   const lenis = useLenis();
 
@@ -411,7 +412,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Sculptural Curved Bottom Transition into White */}
+        {/* Sculptural Curved Bottom Transition into Soft Pastel */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 leading-none z-20">
           <svg
             viewBox="0 0 1440 80"
@@ -420,7 +421,7 @@ export default function Home() {
           >
             <path
               d="M0,15 C380,85 1060,85 1440,15 L1440,80 L0,80 Z"
-              fill="#FFFFFF"
+              fill="#EEF2F7"
             />
           </svg>
         </div>
@@ -466,57 +467,84 @@ export default function Home() {
         </div>
       )}
 
-      {/* 3. FOUR-COLUMN SECTOR CARDS */}
-      <section className="bg-white py-10 md:py-14 px-6 md:px-10">
-        <div className="ref-card-grid max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
-          {[
-            {
-              title: "SCHOOL",
-              img: "/images/products/primary_girl_skirt_uniform.jpeg",
-              href: "/school-uniforms",
-            },
-            {
-              title: "HEALTHCARE",
-              img: "/images/products/medical_doctor_full_coat_male.jpeg",
-              href: "/healthcare-uniforms",
-            },
-            {
-              title: "WORK WEAR",
-              img: "/images/work/work_01.jpeg",
-              href: "/work-wear",
-            },
-            {
-              title: "SPORTS",
-              img: "/images/products/sports_house_quad_chevron.jpeg",
-              href: "/sports-wear",
-            },
-          ].map((cat) => (
+      {/* 3. OUR PRODUCTS (Clean Minimal 5-Arch Stepped Showcase on Soft Pastel) */}
+      <section className="bg-gradient-to-b from-[#EEF2F7] via-[#F2EEF6] to-[#F3EFEA] pt-14 md:pt-20 pb-10 md:pb-14 px-4 sm:px-6 md:px-10 overflow-hidden">
+        <div className="ref-reveal max-w-6xl mx-auto">
+          <div className="text-center max-w-xl mx-auto mb-10 md:mb-12">
+            <h2 className="font-fmrg-sans font-bold text-2xl sm:text-3xl tracking-tight uppercase text-[#111111] mb-2">
+              OUR PRODUCTS
+            </h2>
+            <p className="text-xs md:text-sm text-neutral-500 mb-6">
+              Tailored uniform systems crafted for every institutional sector
+            </p>
             <Link
-              key={cat.title}
-              href={cat.href}
-              className="ref-card-item group relative aspect-[3/4] rounded-xl overflow-hidden bg-[#E5E2DD] block shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-500"
+              href="/all-collections"
+              className="inline-flex items-center gap-3 pl-5 pr-2 py-1.5 rounded-full border border-black/15 bg-white hover:bg-[#111111] text-[#111111] hover:text-white text-xs font-medium transition-colors"
             >
-              <img
-                src={cat.img}
-                alt={cat.title}
-                className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
-              <div className="absolute bottom-4 left-4 text-white">
-                <h3 className="font-fmrg-sans font-semibold text-sm md:text-base tracking-wide uppercase leading-tight">
-                  {cat.title}
-                </h3>
-                <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-white/80 group-hover:text-white transition-colors">
-                  SHOP NOW
-                </span>
-              </div>
+              <span>All Collections</span>
+              <span className="w-7 h-7 rounded-full bg-[#111111] text-white flex items-center justify-center text-xs">
+                →
+              </span>
             </Link>
-          ))}
+          </div>
+
+          <div className="ref-card-grid grid grid-cols-3 md:grid-cols-5 items-end gap-3 sm:gap-4 md:gap-5">
+            {[
+              {
+                title: "SCHOOL",
+                img: "/images/products/primary_girl_skirt_uniform.jpeg",
+                href: "/school-uniforms",
+                heightClass: "hidden md:block h-[250px] lg:h-[280px]",
+              },
+              {
+                title: "HEALTHCARE",
+                img: "/images/products/medical_doctor_full_coat_male.jpeg",
+                href: "/healthcare-uniforms",
+                heightClass: "h-[240px] sm:h-[310px] md:h-[340px] lg:h-[365px]",
+              },
+              {
+                title: "WORK WEAR",
+                img: "/images/work/work_01.jpeg",
+                href: "/work-wear",
+                heightClass: "h-[300px] sm:h-[380px] md:h-[420px] lg:h-[455px]",
+              },
+              {
+                title: "SPORTS",
+                img: "/images/products/sports_house_quad_chevron.jpeg",
+                href: "/sports-wear",
+                heightClass: "h-[240px] sm:h-[310px] md:h-[340px] lg:h-[365px]",
+              },
+              {
+                title: "CATALOG",
+                img: "/images/work/work_06.jpeg",
+                href: "/all-collections",
+                heightClass: "hidden md:block h-[250px] lg:h-[280px]",
+              },
+            ].map((item) => (
+              <Link
+                key={item.title}
+                href={item.href}
+                className={`ref-card-item group relative ${item.heightClass} w-full rounded-t-full rounded-b-none overflow-hidden bg-[#E5E2DD] shadow-sm hover:shadow-xl transition-all duration-500`}
+              >
+                <img
+                  src={item.img}
+                  alt={item.title}
+                  className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
+                <div className="absolute inset-x-2 bottom-4 text-center">
+                  <span className="font-fmrg-sans font-semibold text-xs sm:text-sm tracking-wider uppercase text-white">
+                    {item.title}
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* 4. NEW ARRIVALS (4-Column Studio Grid) */}
-      <section className="bg-white py-10 md:py-14 px-6 md:px-10">
+      {/* 4. NEW ARRIVALS (Expanding Flex Accordion Cards on Soft Pastel) */}
+      <section className="bg-gradient-to-b from-[#F3EFEA] via-[#ECF3F0] to-[#F4F3F1] py-10 md:py-16 px-6 md:px-10">
         <div className="ref-reveal max-w-6xl mx-auto">
           <div className="text-center mb-8 md:mb-10">
             <h2 className="font-fmrg-sans font-bold text-2xl sm:text-3xl tracking-tight uppercase text-[#111111] mb-2">
@@ -527,41 +555,149 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="ref-card-grid grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+          <div className="flex flex-col md:flex-row gap-3 sm:gap-4 h-auto md:h-[460px] w-full">
             {[
               {
                 title: "Cobalt V-Neck Scrubs",
+                subtitle: "4-way stretch antimicrobial clinical wear",
                 img: "/images/products/medical_royal_blue_scrub_set.jpeg",
                 href: "/healthcare-uniforms",
+                iconColor: "text-teal-600",
+                icon: (
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 4v16m8-8H4"
+                  />
+                ),
               },
               {
                 title: "High-Vis Safety Workwear",
+                subtitle: "360° reflective industrial work uniform",
                 img: "/images/work/work_04.jpeg",
                 href: "/work-wear",
+                iconColor: "text-orange-500",
+                icon: (
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M13 10V3L4 14h7v7l9-11h-7z"
+                  />
+                ),
               },
               {
                 title: "Kindergarten Pinafore",
+                subtitle: "Hypoallergenic combed cotton comfort",
                 img: "/images/products/kindergarten_girl_pinafore.jpeg",
                 href: "/school-uniforms",
+                iconColor: "text-pink-500",
+                icon: (
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 3l2.4 5.2 5.6.8-4 3.9.9 5.6L12 15.8l-4.9 2.7.9-5.6-4-3.9 5.6-.8L12 3z"
+                  />
+                ),
               },
               {
                 title: "Turf Soccer Performance",
+                subtitle: "Aerocool raglan jersey & flex track pants",
                 img: "/images/sports/sport_05.jpeg",
                 href: "/sports-wear",
+                iconColor: "text-emerald-600",
+                icon: (
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"
+                  />
+                ),
               },
-            ].map((item) => (
-              <Link
-                key={item.title}
-                href={item.href}
-                className="ref-card-item group relative aspect-[3/4] rounded-xl overflow-hidden bg-[#E5E2DD] block shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-500"
-              >
-                <img
-                  src={item.img}
-                  alt={item.title}
-                  className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-              </Link>
-            ))}
+              {
+                title: "Black Hospitality Waistcoat",
+                subtitle: "Tailored 4-button front-desk ensemble",
+                img: "/images/work/work_06.jpeg",
+                href: "/work-wear",
+                iconColor: "text-sky-600",
+                icon: (
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M5 13l4 4L19 7"
+                  />
+                ),
+              },
+            ].map((item, idx) => {
+              const isExpanded = activeArrivalIdx === idx;
+              return (
+                <div
+                  key={item.title}
+                  onClick={() => setActiveArrivalIdx(idx)}
+                  onMouseEnter={() => setActiveArrivalIdx(idx)}
+                  className={`relative overflow-hidden cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] bg-[#E5E2DD] ${isExpanded
+                    ? "h-[360px] md:h-full md:flex-[5] rounded-[2rem] shadow-xl"
+                    : "h-[72px] md:h-full md:flex-[0.65] md:min-w-[64px] rounded-full hover:brightness-95"
+                    }`}
+                >
+                  <img
+                    src={item.img}
+                    alt={item.title}
+                    className={`w-full h-full object-cover object-top transition-transform duration-700 ${isExpanded ? "scale-100" : "scale-110"
+                      }`}
+                  />
+
+                  {/* Gradient overlay for expanded legibility */}
+                  <div
+                    className={`absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent transition-opacity duration-500 ${isExpanded ? "opacity-100" : "opacity-35"
+                      }`}
+                  />
+
+                  {/* Bottom Bar: Circular Icon Badge + Title/Subtitle when expanded */}
+                  <div
+                    className={`absolute bottom-4 left-4 right-4 flex items-center gap-3.5 transition-all duration-500 ${isExpanded ? "justify-start" : "justify-center md:left-0 md:right-0"
+                      }`}
+                  >
+                    <span
+                      className={`w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-md shrink-0 ${item.iconColor}`}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        className="w-4 h-4"
+                      >
+                        {item.icon}
+                      </svg>
+                    </span>
+
+                    {isExpanded && (
+                      <div className="flex-1 flex items-center justify-between gap-4 min-w-0 text-white">
+                        <div className="min-w-0">
+                          <h3 className="font-fmrg-sans font-bold text-base sm:text-lg leading-tight truncate">
+                            {item.title}
+                          </h3>
+                          <p className="text-xs text-white/80 truncate mt-0.5">
+                            {item.subtitle}
+                          </p>
+                        </div>
+                        <Link
+                          href={item.href}
+                          onClick={(e) => e.stopPropagation()}
+                          className="shrink-0 px-4 py-1.5 rounded-full bg-white/20 hover:bg-white text-white hover:text-[#111111] backdrop-blur-md border border-white/30 text-[10px] font-mono uppercase tracking-widest transition-colors"
+                        >
+                          View →
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

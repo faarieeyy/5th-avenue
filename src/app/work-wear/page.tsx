@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -14,6 +14,8 @@ gsap.registerPlugin(ScrollTrigger);
 export default function WorkWear() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeGalleryTab, setActiveGalleryTab] = useState<string>("all");
+  const [activeDrumIdx, setActiveDrumIdx] = useState<number>(0);
+  const [isDrumPaused, setIsDrumPaused] = useState<boolean>(false);
   const [selectedImageModal, setSelectedImageModal] = useState<{
     id: number;
     title: string;
@@ -24,6 +26,15 @@ export default function WorkWear() {
     specs: string[];
   } | null>(null);
   const lenis = useLenis();
+
+  // Auto-scroll 3D vertical drum every 3 seconds; pauses only while cursor hovers a picture
+  useEffect(() => {
+    if (isDrumPaused) return;
+    const timer = setInterval(() => {
+      setActiveDrumIdx((prev) => (prev + 1) % products.length);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [isDrumPaused]);
 
   useGSAP(() => {
     // 1. Hero text animation
@@ -66,42 +77,6 @@ export default function WorkWear() {
         }
       }
     );
-
-    // 4. Detailed Product Sections reveal
-    const sections = gsap.utils.toArray(".product-section");
-    sections.forEach((section: any) => {
-      const titleChars = section.querySelectorAll(".product-title .split-char");
-      const textElements = section.querySelectorAll(".product-reveal");
-      const image = section.querySelector(".product-image");
-      
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: "top 75%",
-          toggleActions: "play none none reverse",
-        }
-      });
-      
-      if (titleChars.length) {
-        tl.to(titleChars, { y: "0%", opacity: 1, duration: 0.8, stagger: 0.015, ease: "power4.out" }, 0);
-      }
-      
-      if (textElements.length) {
-        tl.fromTo(textElements, 
-          { y: 30, opacity: 0 }, 
-          { y: 0, opacity: 1, duration: 0.8, stagger: 0.1, ease: "power3.out" }, 
-          0.2
-        );
-      }
-
-      if (image) {
-        tl.fromTo(image,
-          { clipPath: "polygon(0 0, 100% 0, 100% 0, 0 0)", scale: 1.08 },
-          { clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)", scale: 1, duration: 1.2, ease: "power3.inOut" },
-          0
-        );
-      }
-    });
   }, { scope: containerRef });
 
   // 10 Authentic Photoshoot Images from public/images/work
@@ -289,13 +264,16 @@ export default function WorkWear() {
   ];
 
   return (
-    <main ref={containerRef} className="bg-[#F8FAFC] text-[#0F172A] relative min-h-screen">
+    <main ref={containerRef} className="bg-[#3A3D45] text-white relative min-h-screen">
       <PageScribbles theme="workwear" className="top-[100vh] inset-x-0 bottom-0 h-auto" />
       
       {/* ─────────────────────────────────────────────────────────────
-          1. DYNAMIC PARALLAX HERO - Transparent Editorial Mix-Blend Look
+          1. DYNAMIC PARALLAX HERO - Transparent Mix-Blend with Warm Studio Wash
       ───────────────────────────────────────────────────────────────── */}
-      <section className="workwear-hero relative h-screen w-full overflow-hidden flex items-center justify-center bg-fmrg-bg">
+      <section className="workwear-hero relative h-screen w-full overflow-hidden flex items-center justify-center bg-gradient-to-br from-[#F7F4EE] via-[#ECEAE4] to-[#E3E8F0]">
+        {/* Subtle Warm Orange & Slate Ambient Glows */}
+        <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-orange-200/40 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-sky-200/40 blur-3xl" />
         
         {/* Floating Parallax Editorial Images (Sharp architectural cutter frames) */}
         <div className="absolute inset-0 w-full h-full pointer-events-none">
@@ -361,20 +339,23 @@ export default function WorkWear() {
           <span className="text-[10px] uppercase tracking-[0.25em] font-mono opacity-80">Scroll to Explore</span>
           <span className="w-px h-8 bg-white/60 animate-pulse"></span>
         </div>
+
+        {/* Smooth Gradient Blend from Hero into Medium-Dark Gray Below */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-b from-transparent via-[#9FA2AA]/45 to-[#3A3D45] z-[15]" />
       </section>
 
 
       {/* ─────────────────────────────────────────────────────────────
-          2. CORPORATE AUDIENCE SPECTRUM
+          2. CORPORATE AUDIENCE SPECTRUM (Lighter Charcoal Dark Theme)
       ───────────────────────────────────────────────────────────────── */}
-      <section className="max-w-[100rem] mx-auto pt-24 pb-16 px-8 md:px-12 text-center border-b border-slate-200">
+      <section className="relative z-10 max-w-[100rem] mx-auto pt-24 pb-16 px-8 md:px-12 text-center border-b border-white/10">
         <div className="flex items-center justify-center gap-2 mb-3">
-          <span className="w-2 h-2 rounded-full bg-sky-600"></span>
-          <p className="font-fmrg-sans text-xs tracking-[0.25em] uppercase text-sky-700 font-bold">
+          <span className="w-2 h-2 rounded-full bg-orange-400"></span>
+          <p className="font-fmrg-sans text-xs tracking-[0.25em] uppercase text-orange-300 font-bold">
             Corporate Client Spectrum
           </p>
         </div>
-        <h2 className="font-fmrg-serif text-3xl md:text-5xl text-slate-900 mb-8">
+        <h2 className="font-fmrg-serif text-3xl md:text-5xl text-white mb-8">
           Trusted Across India's Premier Enterprises
         </h2>
         <div className="flex flex-wrap justify-center gap-3 md:gap-4 max-w-5xl mx-auto">
@@ -389,7 +370,7 @@ export default function WorkWear() {
             "Five-Star Luxury Hospitality", 
             "Aviation & Ground Staff"
           ].map((audience, i) => (
-             <span key={i} className="px-5 py-2.5 border border-slate-300 rounded-full font-fmrg-sans text-xs md:text-sm bg-white text-slate-800 shadow-sm hover:border-sky-500 hover:text-sky-700 transition-colors">
+             <span key={i} className="px-5 py-2.5 border border-white/15 rounded-full font-fmrg-sans text-xs md:text-sm bg-white/5 text-neutral-200 shadow-sm hover:border-orange-400/60 hover:text-orange-200 transition-colors">
                 {audience}
              </span>
           ))}
@@ -398,122 +379,169 @@ export default function WorkWear() {
 
 
       {/* ─────────────────────────────────────────────────────────────
-          3. DETAILED PRODUCT ARTICLES - In-Depth Flagship Spotlights
+          3. 3D VERTICAL DRUM PRODUCT SHOWCASE (3s Auto-Scroll + Hover Pause)
       ───────────────────────────────────────────────────────────────── */}
-      <div className="max-w-[100rem] mx-auto pt-20 pb-32 px-8 md:px-14 border-b border-slate-200">
-        
-        <div className="text-center max-w-3xl mx-auto mb-20">
-          <span className="text-sky-700 text-xs font-mono uppercase tracking-[0.25em] font-bold block mb-2">
-            DETAILED GARMENT SPECIFICATIONS
-          </span>
-          <h2 className="font-fmrg-serif text-3xl md:text-5xl text-slate-900">
-            Engineered for Executive Presence
-          </h2>
-          <p className="font-fmrg-sans text-slate-600 mt-3 text-base leading-relaxed">
-            Every garment in our corporate line features reinforced structural draping, wrinkle-proof fabrics, and bespoke institutional branding.
-          </p>
-        </div>
+      <section className="relative z-10 bg-[#43464F] text-white py-20 md:py-28 px-6 md:px-14 overflow-hidden border-y border-white/10">
+        <div className="max-w-7xl mx-auto">
+          {/* Top Micro-Corner Metadata Row */}
+          <div className="flex items-start justify-between text-[10px] font-mono uppercase tracking-[0.25em] text-neutral-400 mb-10 md:mb-6">
+            <div className="space-y-1">
+              <div className="w-5 h-[1px] bg-neutral-500 mb-2" />
+              <p>5TH AVENUE</p>
+              <p>CORPORATE</p>
+              <p>HOSPITALITY</p>
+              <p>SAFETY</p>
+            </div>
+            <div className="text-right space-y-1">
+              <p>EST.</p>
+              <p>2026</p>
+              <div className="w-5 h-[1px] bg-neutral-500 ml-auto mt-2" />
+            </div>
+          </div>
 
-        <div className="flex flex-col gap-32 md:gap-40">
-          {products.map((p, i) => {
-            const isEven = i % 2 === 0;
-            return (
-              <div 
-                key={i} 
-                className={`product-section flex flex-col ${isEven ? 'lg:flex-row' : 'lg:flex-row-reverse'} gap-12 lg:gap-24 items-center`}
-              >
-                {/* Text Content */}
-                <div className="flex-1 w-full flex flex-col justify-center">
-                  
-                  {/* Category & Wearer Tag */}
-                  <div className="product-reveal flex flex-wrap items-center gap-3 mb-4">
-                    <span className="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-slate-900 text-sky-300">
-                      Spotlight #{String(i + 1).padStart(2, '0')}
-                    </span>
-                    <span className="text-xs font-mono text-slate-600 tracking-wide font-medium">
-                      {p.role}
-                    </span>
-                  </div>
+          {/* 3-Column 3D Vertical Drum Stage */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-6">
+            {/* Left: Oversized Index + Title + Role */}
+            <div className="lg:col-span-3 flex flex-col items-start order-2 lg:order-1">
+              <span className="font-fmrg-serif text-6xl md:text-7xl leading-none tracking-tight text-neutral-200 mb-3">
+                {String(activeDrumIdx + 1).padStart(2, "0")}
+              </span>
+              <div className="w-6 h-[1px] bg-neutral-500 mb-4" />
+              <h2 className="font-fmrg-sans font-bold text-2xl sm:text-3xl tracking-tight uppercase leading-[1.05] text-white mb-4">
+                {products[activeDrumIdx].title}
+              </h2>
+              <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-neutral-400 leading-relaxed max-w-[220px]">
+                {products[activeDrumIdx].role}
+              </p>
+            </div>
 
-                  {/* Product Title */}
-                  <h2 className="product-title font-fmrg-serif text-3xl md:text-5xl text-slate-900 mb-4 leading-tight">
-                    <SplitText text={p.title} />
-                  </h2>
+            {/* Center: 5-Card 3D Vertical Perspective Drum (pauses on cursor hover) */}
+            <div
+              onMouseEnter={() => setIsDrumPaused(true)}
+              onMouseLeave={() => setIsDrumPaused(false)}
+              className="lg:col-span-6 relative h-[480px] sm:h-[580px] md:h-[620px] flex items-center justify-center order-1 lg:order-2 select-none"
+              style={{ perspective: "1000px" }}
+            >
+              {[-2, -1, 0, 1, 2].map((offset) => {
+                const idx = (activeDrumIdx + offset + products.length) % products.length;
+                const item = products[idx];
+                const isCenter = offset === 0;
+                const translateY =
+                  offset === 0 ? 0 : offset === -1 ? -145 : offset === 1 ? 145 : offset === -2 ? -225 : 225;
+                const rotateX =
+                  offset === 0 ? 0 : offset === -1 ? 28 : offset === 1 ? -28 : offset === -2 ? 44 : -44;
+                const scale = isCenter ? 1 : Math.abs(offset) === 1 ? 0.86 : 0.74;
+                const opacity = isCenter ? 1 : Math.abs(offset) === 1 ? 0.9 : 0.52;
+                const blur = Math.abs(offset) === 2 ? "blur(1.5px)" : "blur(0px)";
+                const zIndex = isCenter ? 30 : Math.abs(offset) === 1 ? 20 : 10;
 
-                  {/* Headline Quote */}
-                  <div className="product-reveal mb-5 pl-5 border-l-2 border-sky-600 bg-sky-50/60 py-2.5 pr-4 rounded-r-lg">
-                    <p className="font-fmrg-serif text-lg md:text-2xl text-slate-800 italic leading-snug">
-                      "{p.quote}"
-                    </p>
-                  </div>
-                  
-                  {/* Photo-accurate Description */}
-                  <p className="product-reveal font-fmrg-sans text-base md:text-lg text-slate-600 leading-relaxed mb-6">
-                    {p.desc}
-                  </p>
+                return (
+                  <button
+                    key={`${idx}-${offset}`}
+                    type="button"
+                    onClick={() => setActiveDrumIdx(idx)}
+                    aria-label={`Focus ${item.title}`}
+                    style={{
+                      transform: `translateY(${translateY}px) rotateX(${rotateX}deg) scale(${scale})`,
+                      opacity,
+                      filter: blur,
+                      zIndex,
+                    }}
+                    className={`absolute w-[74%] sm:w-[66%] md:w-[68%] aspect-[4/3.6] rounded-2xl overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer bg-neutral-900 ${
+                      isCenter
+                        ? "shadow-[0_30px_70px_rgba(0,0,0,0.65)] ring-1 ring-white/20"
+                        : "shadow-[0_18px_40px_rgba(0,0,0,0.45)] hover:brightness-110"
+                    }`}
+                  >
+                    <img
+                      src={item.img}
+                      alt={item.title}
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </button>
+                );
+              })}
+            </div>
 
-                  {/* Technical Specs Tags */}
-                  <div className="product-reveal grid grid-cols-2 gap-2 mb-8 max-w-xl">
-                    {p.specs.map((spec, sIdx) => (
-                      <div key={sIdx} className="flex items-center gap-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 px-3 py-2 rounded-md shadow-xs">
-                        <span className="w-1.5 h-1.5 rounded-full bg-sky-500 shrink-0"></span>
-                        <span>{spec}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Procurement CTA Button */}
-                  <div className="product-reveal flex items-center gap-4">
-                    <Link 
-                      href="/contact" 
-                      className="px-6 py-3 rounded-full bg-slate-900 hover:bg-sky-600 text-white font-fmrg-sans text-sm font-semibold tracking-wider transition-all duration-300 shadow-md hover:shadow-lg inline-flex items-center gap-2"
+            {/* Right: Editorial Description + Controls */}
+            <div className="lg:col-span-3 flex flex-col justify-between lg:h-[420px] order-3">
+              <div className="border-l border-neutral-600 pl-5 py-1">
+                <p className="font-fmrg-serif italic text-base md:text-lg text-neutral-200 leading-snug mb-3">
+                  "{products[activeDrumIdx].quote}"
+                </p>
+                <p className="font-fmrg-sans text-xs md:text-sm text-neutral-400 leading-relaxed mb-4">
+                  {products[activeDrumIdx].desc}
+                </p>
+                <div className="flex flex-wrap gap-1.5 mb-5">
+                  {products[activeDrumIdx].specs.map((spec, sIdx) => (
+                    <span
+                      key={sIdx}
+                      className="px-2.5 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider bg-white/5 border border-white/15 text-neutral-300"
                     >
-                      <span>Inquire Corporate Fitting</span>
-                      <span>→</span>
-                    </Link>
-                    <span className="text-xs font-mono text-slate-500">
-                      Bespoke sizing & brand embroidery available
+                      {spec}
                     </span>
-                  </div>
+                  ))}
+                </div>
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-white hover:text-sky-300 border-b border-white/40 pb-1 transition-colors"
+                >
+                  Inquire Fitting →
+                </Link>
+              </div>
+
+              <div className="flex items-center justify-between pt-8 lg:pt-0">
+                <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-neutral-500 space-y-0.5">
+                  <p>TAILORED</p>
+                  <p>BREATHABLE</p>
+                  <p>DURABLE</p>
                 </div>
 
-                {/* Image Content (Sharp architectural cutter frame) */}
-                <div className="w-full lg:w-5/12 aspect-[3/4] md:aspect-[4/5] relative overflow-hidden bg-white shadow-2xl rounded-none [clip-path:polygon(0_0,calc(100%-28px)_0,100%_28px,100%_100%,28px_100%,0_calc(100%-28px))] border border-slate-300 group">
-                  <img 
-                    src={p.img} 
-                    alt={p.title} 
-                    className="product-image w-full h-full object-cover object-top contrast-[1.04] transition-transform duration-700 group-hover:scale-105" 
-                  />
-                  <div className="absolute bottom-4 left-4 bg-slate-900/80 backdrop-blur-md px-3 py-1 rounded-full text-white text-[11px] font-mono tracking-wider border border-white/20">
-                    {p.role.split("·")[0]}
-                  </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveDrumIdx((prev) => (prev - 1 + products.length) % products.length)
+                    }
+                    aria-label="Previous product"
+                    className="w-9 h-9 rounded-full border border-white/25 hover:bg-white hover:text-[#111111] flex items-center justify-center text-sm transition-colors cursor-pointer"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveDrumIdx((prev) => (prev + 1) % products.length)}
+                    aria-label="Next product"
+                    className="w-9 h-9 rounded-full border border-white/25 hover:bg-white hover:text-[#111111] flex items-center justify-center text-sm transition-colors cursor-pointer"
+                  >
+                    ↓
+                  </button>
                 </div>
-                
               </div>
-            );
-          })}
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
 
 
       {/* ─────────────────────────────────────────────────────────────
-          4. DEDICATED WORK WEAR LOOKBOOK GALLERY (All 10 Pictures)
+          4. DEDICATED WORK WEAR LOOKBOOK GALLERY (Dark Theme)
       ───────────────────────────────────────────────────────────────── */}
-      <section id="gallery" className="workwear-gallery-section py-24 md:py-32 px-8 md:px-14 max-w-[100rem] mx-auto">
+      <section id="gallery" className="workwear-gallery-section relative z-10 py-24 md:py-32 px-8 md:px-14 max-w-[100rem] mx-auto">
         
         {/* Gallery Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
           <div className="max-w-2xl">
             <div className="flex items-center gap-2.5 mb-3">
-              <span className="w-2 h-2 rounded-full bg-sky-600"></span>
-              <span className="text-sky-700 text-xs tracking-[0.25em] font-bold uppercase font-mono">
+              <span className="w-2 h-2 rounded-full bg-orange-400"></span>
+              <span className="text-orange-300 text-xs tracking-[0.25em] font-bold uppercase font-mono">
                 Work Wear Lookbook Gallery
               </span>
             </div>
-            <h2 className="font-fmrg-serif text-3xl md:text-5xl text-slate-900 tracking-tight">
+            <h2 className="font-fmrg-serif text-3xl md:text-5xl text-white tracking-tight">
               The Enterprise Atelier Gallery
             </h2>
-            <p className="font-fmrg-sans text-base text-slate-600 mt-3 leading-relaxed">
+            <p className="font-fmrg-sans text-base text-neutral-400 mt-3 leading-relaxed">
               Explore our complete collection of corporate suiting, frontline hospitality waistcoats, and smart casual uniforms photographed on location.
             </p>
           </div>
@@ -530,10 +558,10 @@ export default function WorkWear() {
               <button
                 key={tab.id}
                 onClick={() => setActiveGalleryTab(tab.id)}
-                className={`px-4 py-2 rounded-full text-xs uppercase tracking-wider font-semibold transition-all ${
+                className={`px-4 py-2 rounded-full text-xs uppercase tracking-wider font-semibold transition-all cursor-pointer ${
                   activeGalleryTab === tab.id
-                    ? "bg-slate-900 text-white shadow-md"
-                    : "bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200"
+                    ? "bg-orange-500 text-white shadow-md"
+                    : "bg-white/5 text-neutral-300 hover:bg-white/10 hover:text-white border border-white/15"
                 }`}
               >
                 {tab.label}
@@ -642,7 +670,7 @@ export default function WorkWear() {
       {/* ─────────────────────────────────────────────────────────────
           6. INSTITUTIONAL CORPORATE PROCUREMENT BANNER
       ───────────────────────────────────────────────────────────────── */}
-      <section className="bg-[#0B0F17] text-white py-24 px-8 md:px-14 border-t border-slate-800">
+      <section className="bg-[#2F3239] text-white py-24 px-8 md:px-14 border-t border-white/10">
         <div className="max-w-5xl mx-auto text-center flex flex-col items-center">
           <span className="text-sky-400 text-xs font-mono tracking-[0.25em] uppercase font-semibold mb-4 px-4 py-1.5 rounded-full bg-sky-950/60 border border-sky-800/60">
             Enterprise Uniform Programs
